@@ -210,12 +210,6 @@
     fill: var(--accent);
   }
 
-  /* Текст, который был изменён пользователем (чтобы отличать от оригинала) */
-  .custom-text {
-    color: var(--accent);
-    font-weight: 600;
-  }
-
   /* Группы (Мальчики / Девочки) */
   .group-label {
     font-size: 0.75rem;
@@ -337,9 +331,11 @@ const WEEKDAY_ORDER = ["Понедельник", "Вторник", "Среда",
 const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 
 let currentMonday = null;
-let originalData = null; // Сырые данные с сервера (без кастомов)
+let originalData = null;
 
 // ── Логика кастомных названий ──
+// Ключ теперь формируется по самому тексту (например, "Алгебра" или "Ольховская Тамара Николаевна"), 
+// поэтому переименование применяется ко всем урокам сразу!
 function getCustom(key) {
   return localStorage.getItem("custom_" + key) || "";
 }
@@ -440,25 +436,17 @@ function isLessonNow(lesson) {
 // Иконка карандаша
 const EDIT_SVG = `<svg class="edit-icon" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>`;
 
-function renderLessonInfo(l, dayDate, rowIndex) {
-  // Ключ для localStorage: уникален для дня, времени и группы
-  const baseKey = `${dayDate}_${rowIndex}_${l.time_start || ''}_${l.group || ''}`;
-  
-  // Предмет
-  const subjKey = baseKey + "_subj";
+function renderLessonInfo(l) {
+  // Глобальные ключи: только по названию предмета / имени учителя.
+  const subjKey = "subj_" + (l.subject || "").trim();
   const subjCustom = getCustom(subjKey);
-  const subjHtml = subjCustom
-    ? `<span class="custom-text">${escapeHtml(subjCustom)}</span>`
-    : escapeHtml(l.subject || "");
-  const editSubj = `<span onclick="promptCustom('${subjKey}', '${escapeHtml(l.subject || "").replace(/'/g, "\\'")}', 'subject')">${EDIT_SVG}</span>`;
+  const subjHtml = subjCustom ? escapeHtml(subjCustom) : escapeHtml(l.subject || "");
+  const editSubj = `<span onclick="promptCustom('${subjKey.replace(/'/g, "\\'")}', '${escapeHtml(l.subject || "").replace(/'/g, "\\'")}', 'subject')">${EDIT_SVG}</span>`;
 
-  // Учитель
-  const teachKey = baseKey + "_teach";
+  const teachKey = "teach_" + (l.teacher || "").trim();
   const teachCustom = getCustom(teachKey);
-  const teachHtml = teachCustom
-    ? `<span class="custom-text">${escapeHtml(teachCustom)}</span>`
-    : escapeHtml(l.teacher || "");
-  const editTeach = l.teacher ? `<span onclick="promptCustom('${teachKey}', '${escapeHtml(l.teacher || "").replace(/'/g, "\\'")}', 'teacher')">${EDIT_SVG}</span>` : "";
+  const teachHtml = teachCustom ? escapeHtml(teachCustom) : escapeHtml(l.teacher || "");
+  const editTeach = l.teacher ? `<span onclick="promptCustom('${teachKey.replace(/'/g, "\\'")}', '${escapeHtml(l.teacher || "").replace(/'/g, "\\'")}', 'teacher')">${EDIT_SVG}</span>` : "";
 
   const typeStr = l.type ? ` <span class="lesson-type">(${escapeHtml(l.type)})</span>` : "";
   const groupStr = l.group ? `<span class="group-label">${escapeHtml(l.group)}</span>` : "";
@@ -498,7 +486,7 @@ function renderDay(day) {
   });
 
   let rowsHtml = "";
-  rows.forEach((row, idx) => {
+  rows.forEach((row) => {
     const isNow = row.lessons.some(isLessonNow);
     const nowClass = isNow ? "is-now" : "";
     
@@ -506,10 +494,8 @@ function renderDay(day) {
     row.lessons.forEach((l, lIdx) => {
       const nowBadge = (isNow && lIdx === 0) ? `<span class="now-badge">СЕЙЧАС</span>` : "";
       
-      // Вставляем бейдж прямо в заголовок предмета
-      const customInfo = renderLessonInfo(l, day.date, idx);
+      const customInfo = renderLessonInfo(l);
       infoHtml += customInfo.replace('</div>', nowBadge + '</div>'); 
-      // Примечание: бейдж вставляется в конец блока subject, чтобы не ломать вёрстку
     });
 
     rowsHtml += `
