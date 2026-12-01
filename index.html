@@ -166,15 +166,40 @@
     padding: 16px 12px;
     border-bottom: 1px solid var(--border);
     background: #fafbfc;
+    transition: padding 0.2s;
   }
+  
   .day-title {
     font-size: 1.1rem;
     font-weight: 600;
     color: var(--accent);
+    transition: font-size 0.2s;
   }
   .day-title.today { color: var(--today); }
+
+  /* Красивая плашка численности уроков (появляется при включении настройки) */
+  .lesson-count-badge {
+    display: none; /* По умолчанию скрыто */
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    font-weight: 600;
+  }
   
-  /* Таблица уроков */
+  /* Когда настройка "Красивая численность" включена */
+  body.pretty-lesson-count .day-header {
+    padding: 12px 12px; /* Чуть уменьшаем отступ, чтобы выглядело компактнее */
+  }
+  body.pretty-lesson-count .day-title {
+    font-size: 1rem; /* Заголовок чуть меньше */
+  }
+  body.pretty-lesson-count .lesson-count-badge {
+    display: block; /* Показываем плашку */
+  }
+  
+  /* ── Таблица уроков ── */
   table {
     width: 100%;
     border-collapse: collapse;
@@ -541,6 +566,17 @@
         <span class="slider"></span>
       </label>
     </div>
+
+    <div class="setting-item">
+      <div class="setting-label">
+        Численность уроков
+        <span class="setting-desc">Отображает количество уроков в день под заголовком</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="lessonCountToggle">
+        <span class="slider"></span>
+      </label>
+    </div>
   </div>
 </div>
 
@@ -556,7 +592,7 @@ const SETTINGS_KEY = "app_settings";
 
 function getSettings() {
   const saved = localStorage.getItem(SETTINGS_KEY);
-  return saved ? JSON.parse(saved) : { simpleGenderView: false };
+  return saved ? JSON.parse(saved) : { simpleGenderView: false, showLessonCount: false };
 }
 
 function saveSettings(settings) {
@@ -566,10 +602,19 @@ function saveSettings(settings) {
 
 function applySettings() {
   const settings = getSettings();
+  
+  // Упрощённый вид полов
   if (settings.simpleGenderView) {
     document.body.classList.add('simple-gender-view');
   } else {
     document.body.classList.remove('simple-gender-view');
+  }
+
+  // Красивая численность уроков
+  if (settings.showLessonCount) {
+    document.body.classList.add('pretty-lesson-count');
+  } else {
+    document.body.classList.remove('pretty-lesson-count');
   }
 }
 
@@ -578,6 +623,7 @@ function openSettings() {
   document.getElementById('settingsModal').classList.add('active');
   const settings = getSettings();
   document.getElementById('simpleGenderToggle').checked = settings.simpleGenderView;
+  document.getElementById('lessonCountToggle').checked = settings.showLessonCount;
 }
 
 function closeSettings(e) {
@@ -585,12 +631,19 @@ function closeSettings(e) {
   document.getElementById('settingsModal').classList.remove('active');
 }
 
-// Логика переключателя
+// Логика переключателей
 document.getElementById('simpleGenderToggle').addEventListener('change', (e) => {
   const settings = getSettings();
   settings.simpleGenderView = e.target.checked;
   saveSettings(settings);
-  render(originalData); // Перерисовка для мгновенного применения
+  render(originalData);
+});
+
+document.getElementById('lessonCountToggle').addEventListener('change', (e) => {
+  const settings = getSettings();
+  settings.showLessonCount = e.target.checked;
+  saveSettings(settings);
+  render(originalData);
 });
 
 // ── Логика кастомных названий ──
@@ -610,7 +663,7 @@ function promptCustom(key, currentText, type) {
   const newName = prompt(`Своё название для ${action}:\n(Оставь пустым, чтобы сбросить)`, current || currentText);
   if (newName !== null) {
     setCustom(key, newName);
-    loadWeek(); // Перерисовываем
+    loadWeek();
   }
 }
 
@@ -706,12 +759,10 @@ function renderLessonInfo(l) {
 
   const typeStr = l.type ? ` <span class="lesson-type">(${escapeHtml(l.type)})</span>` : "";
   
-  // Определяем пол для классов
   let genderClass = "";
   if (l.group === "Мальчики") genderClass = "is-boys is-single-gender";
   else if (l.group === "Девочки") genderClass = "is-girls is-single-gender";
   
-  // Если группа не указана, но название содержит (девочки) или (мальчики)
   if (!genderClass) {
     const subj = (l.subject || "").toLowerCase();
     if (subj.includes("девочки")) genderClass = "is-girls";
@@ -730,10 +781,18 @@ function renderLessonInfo(l) {
 }
 
 function renderDay(day) {
+  // Считаем уроки
+  const lessonCount = day.lessons ? day.lessons.length : 0;
+  const lessonWord = (lessonCount % 10 === 1 && lessonCount % 100 !== 11) ? "УРОК" : 
+                     ((lessonCount % 10 >= 2 && lessonCount % 10 <= 4 && (lessonCount % 100 < 10 || lessonCount % 100 >= 20)) ? "УРОКА" : "УРОКОВ");
+
   if (!day.lessons || !day.lessons.length) {
     return `
       <div class="day-card ${day.is_today ? 'today' : ''}">
-        <div class="day-header"><div class="day-title ${day.is_today ? 'today' : ''}">${escapeHtml(day.weekday)} - ${escapeHtml(day.date)}</div></div>
+        <div class="day-header">
+          <div class="day-title ${day.is_today ? 'today' : ''}">${escapeHtml(day.weekday)} - ${escapeHtml(day.date)}</div>
+          <div class="lesson-count-badge">УРОКОВ: 0</div>
+        </div>
         <div style="padding:20px;text-align:center;color:var(--text-muted);font-size:0.9rem;">Нет занятий</div>
       </div>`;
   }
@@ -783,6 +842,7 @@ function renderDay(day) {
         <div class="day-title ${day.is_today ? 'today' : ''}">
           ${escapeHtml(day.weekday)} - ${escapeHtml(day.date)}
         </div>
+        <div class="lesson-count-badge">УРОКОВ: ${lessonCount}</div>
       </div>
       <table>
         <thead>
