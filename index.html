@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Расписание 7А — СОШ №96</title>
+<meta name="description" content="Актуальное расписание уроков для 7А класса школы №96.">
+<meta property="og:title" content="Расписание 7А — СОШ №96">
+<meta property="og:description" content="Актуальное расписание уроков для 7А класса школы №96.">
+<meta property="og:type" content="website">
 <style>
   @font-face {
     font-family: 'MyFont';
@@ -431,11 +435,10 @@
         </label>
       </div>
 
-      <!-- НОВЫЙ ПУНКТ -->
       <div class="setting-item">
         <div class="setting-label">
           Значки предметов
-          <span class="setting-desc">Добавляет значки рядом с именем в соответствии предмету</span>
+          <span class="setting-desc">Добавляет значки соответствии предмету</span>
         </div>
         <label class="switch">
           <input type="checkbox" id="subjectIconsToggle">
@@ -535,7 +538,6 @@ document.getElementById('lessonCountToggle').addEventListener('change', (e) => {
   render(originalData);
 });
 
-// ── НОВЫЙ переключатель значков ──
 document.getElementById('subjectIconsToggle').addEventListener('change', (e) => {
   const settings = getSettings();
   settings.showSubjectIcons = e.target.checked;
@@ -739,7 +741,7 @@ function isLessonNow(lesson) {
 // ── Значок предмета ──
 // Ключ ВСЕГДА берётся из оригинального l.subject (без пометки пола),
 // поэтому переименование не ломает поиск иконки.
-const ICON_DIR = "Lessons Icon/";
+const ICON_DIR = "Lessons Icons/";
 const ICON_EXTS = ["png", "svg", "jpg", "jpeg", "webp"];
 
 function subjectIconKey(originalSubject) {
@@ -756,7 +758,6 @@ function renderSubjectIcon(originalSubject) {
   const key = subjectIconKey(originalSubject);
   if (!key) return "";
 
-  // Первый формат — png. Дальше onerror перебирает остальные.
   const firstUrl = ICON_DIR + encodeURIComponent(key) + "." + ICON_EXTS[0];
   return `<img class="subject-icon"
     src="${firstUrl}"
@@ -774,7 +775,6 @@ function subjectIconError(img) {
     img.dataset.extIdx = idx;
     img.src = ICON_DIR + encodeURIComponent(key) + "." + ICON_EXTS[idx];
   } else {
-    // Все форматы перебрали — заменяем на заглушку
     const span = document.createElement('span');
     span.className = 'subject-icon-fallback';
     span.textContent = '📘';
@@ -787,7 +787,6 @@ function renderLessonBlock(l, isNow) {
   const originalSubject = (l.subject || "").trim();
   let cleanSubj = originalSubject.replace(/\s*\((мальчики|девочки)\)/gi, '').trim();
   
-  // Кастомное имя — по ключу оригинала
   const subjKey = "subj_" + cleanSubj;
   const subjCustom = getCustom(subjKey);
   const subjHtml = subjCustom ? escapeHtml(subjCustom) : escapeHtml(cleanSubj);
@@ -810,7 +809,6 @@ function renderLessonBlock(l, isNow) {
 
   const groupStr = l.group ? `<span class="group-label">${escapeHtml(l.group)}</span>` : "";
 
-  // Значок строится по ОРИГИНАЛЬНОМУ предмету (не по кастомному имени)
   const iconHtml = renderSubjectIcon(originalSubject);
 
   return `
