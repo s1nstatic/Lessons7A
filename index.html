@@ -32,8 +32,7 @@
 
   .container { max-width: 1280px; margin: 0 auto; }
 
-  /* ── Шапка ── */
-  header { text-align: center; margin-bottom: 32px; }
+  header { text-align: center; margin-bottom: 24px; }
   h1 {
     font-size: clamp(1.6rem, 4vw, 2.4rem);
     font-weight: 700;
@@ -46,15 +45,69 @@
   .subtitle { color: var(--text-dim); font-size: 0.95rem; }
   .updated { font-size: 0.8rem; color: var(--text-dim); margin-top: 6px; opacity: 0.7; }
 
+  /* ── Навигация по неделям ── */
+  .week-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 24px auto 8px;
+    max-width: 640px;
+    flex-wrap: wrap;
+  }
+  .week-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .week-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .week-btn:active { transform: scale(0.96); }
+  .week-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .week-btn:disabled:hover { border-color: var(--border); color: var(--text); }
+
+  .week-range {
+    flex: 1;
+    min-width: 180px;
+    text-align: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .week-range .sub {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+  .today-btn {
+    background: var(--today);
+    color: #1e293b;
+    border: none;
+    font-weight: 700;
+  }
+  .today-btn:hover { background: #fcd34d; color: #1e293b; }
+
   /* ── Сетка дней ── */
   .days-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 18px;
-    margin-top: 28px;
+    margin-top: 20px;
   }
 
-  /* ── Карточка дня ── */
   .day-card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -95,7 +148,6 @@
     vertical-align: middle;
   }
 
-  /* ── Счётчик уроков ── */
   .day-subheader { margin: -6px 0 10px; }
   .lesson-count {
     display: inline-block;
@@ -108,7 +160,6 @@
     letter-spacing: 0.2px;
   }
 
-  /* ── Урок ── */
   .lesson {
     display: flex;
     gap: 12px;
@@ -163,12 +214,8 @@
     flex-wrap: wrap;
     gap: 4px 10px;
   }
-  .lesson-meta .room {
-    color: var(--accent);
-    font-weight: 500;
-  }
+  .lesson-meta .room { color: var(--accent); font-weight: 500; }
 
-  /* ── Урок, который идёт прямо сейчас ── */
   .lesson.is-now {
     background: linear-gradient(90deg, rgba(239,68,68,0.18), rgba(239,68,68,0.04));
     border-left: 3px solid var(--now);
@@ -177,17 +224,9 @@
     margin-left: -3px;
     animation: nowPulse 2s ease-in-out infinite;
   }
-  .lesson.is-now .lesson-subject {
-    color: #fca5a5;
-    font-weight: 800;
-  }
-  .lesson.is-now .lesson-time {
-    color: var(--now);
-    font-weight: 800;
-  }
-  .lesson.is-now .lesson-meta {
-    color: #fecaca;
-  }
+  .lesson.is-now .lesson-subject { color: #fca5a5; font-weight: 800; }
+  .lesson.is-now .lesson-time { color: var(--now); font-weight: 800; }
+  .lesson.is-now .lesson-meta { color: #fecaca; }
   .now-badge {
     display: inline-block;
     background: var(--now);
@@ -218,7 +257,6 @@
     font-style: italic;
   }
 
-  /* ── Загрузка / ошибка ── */
   .status {
     text-align: center;
     padding: 40px;
@@ -235,25 +273,12 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-  /* ── Кнопка обновить ── */
-  .refresh-btn {
-    display: block;
-    margin: 0 auto 8px;
-    background: var(--card);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 20px;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .refresh-btn:active { transform: scale(0.97); }
-
   @media (max-width: 600px) {
     body { padding: 16px 10px 40px; }
     .days-grid { grid-template-columns: 1fr; gap: 14px; }
+    .week-nav { gap: 8px; }
+    .week-btn { padding: 10px 12px; font-size: 0.82rem; }
+    .week-range { font-size: 0.85rem; padding: 10px 12px; min-width: 140px; }
   }
 </style>
 </head>
@@ -265,7 +290,12 @@
     <div class="updated" id="updated"></div>
   </header>
 
-  <button class="refresh-btn" onclick="loadSchedule()">↻ Обновить</button>
+  <div class="week-nav">
+    <button class="week-btn" id="prevWeek" onclick="changeWeek(-1)">← Предыдущая</button>
+    <div class="week-range" id="weekRange">—</div>
+    <button class="week-btn" id="nextWeek" onclick="changeWeek(1)">Следующая →</button>
+    <button class="week-btn today-btn" id="todayBtn" onclick="goToday()">Сегодня</button>
+  </div>
 
   <div id="content">
     <div class="status">
@@ -277,11 +307,78 @@
 
 <script>
 const WEEKDAY_ORDER = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
+const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+
+let currentMonday = null; // понедельник открытой недели
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
+}
+
+function getMonday(date) {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  const day = d.getDay(); // 0=вс, 1=пн...
+  const diff = (day === 0 ? -6 : 1 - day);
+  d.setDate(d.getDate() + diff);
+  return d;
+}
+
+function formatMondayISO(monday) {
+  const y = monday.getFullYear();
+  const m = String(monday.getMonth() + 1).padStart(2, '0');
+  const d = String(monday.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function formatWeekRange(monday) {
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+
+  const d1 = monday.getDate();
+  const d2 = sunday.getDate();
+  const m1 = MONTHS[monday.getMonth()];
+  const m2 = MONTHS[sunday.getMonth()];
+  const y1 = monday.getFullYear();
+  const y2 = sunday.getFullYear();
+
+  if (y1 !== y2) return `${d1} ${m1} ${y1} — ${d2} ${m2} ${y2}`;
+  if (monday.getMonth() !== sunday.getMonth()) return `${d1} ${m1} — ${d2} ${m2} ${y1}`;
+  return `${d1}–${d2} ${m1} ${y1}`;
+}
+
+function isCurrentWeek() {
+  if (!currentMonday) return false;
+  const thisMonday = getMonday(new Date());
+  return formatMondayISO(currentMonday) === formatMondayISO(thisMonday);
+}
+
+function updateNavUI() {
+  if (!currentMonday) return;
+
+  const range = document.getElementById('weekRange');
+  const current = isCurrentWeek();
+  range.innerHTML = `${escapeHtml(formatWeekRange(currentMonday))}` +
+    `<span class="sub">${current ? "Текущая неделя" : "Не текущая неделя"}</span>`;
+
+  document.getElementById('todayBtn').style.display = current ? 'none' : '';
+}
+
+function changeWeek(delta) {
+  if (!currentMonday) return;
+  const d = new Date(currentMonday);
+  d.setDate(d.getDate() + delta * 7);
+  currentMonday = getMonday(d);
+  updateNavUI();
+  loadWeek();
+}
+
+function goToday() {
+  currentMonday = getMonday(new Date());
+  updateNavUI();
+  loadWeek();
 }
 
 function formatUpdated(iso) {
@@ -303,18 +400,14 @@ function groupBadge(group) {
   return `<span class="lesson-group">${escapeHtml(group)}</span>`;
 }
 
-// Проверяет: идёт ли урок прямо сейчас (сегодня, по часам компьютера)
 function isLessonNow(lesson) {
   if (!lesson.time_start || !lesson.time_end) return false;
   if (!document.querySelector('.day-card.today')) return false;
-
   const now = new Date();
   const [sh, sm] = lesson.time_start.split(':').map(Number);
   const [eh, em] = lesson.time_end.split(':').map(Number);
-
   const start = new Date(now); start.setHours(sh, sm, 0, 0);
   const end = new Date(now);   end.setHours(eh, em, 0, 0);
-
   return now >= start && now < end;
 }
 
@@ -349,22 +442,18 @@ function renderLesson(lesson) {
 
 function renderDay(day) {
   const count = day.lessons ? day.lessons.length : 0;
-
   function plural(n) {
     const mod10 = n % 10, mod100 = n % 100;
     if (mod10 === 1 && mod100 !== 11) return "урок";
     if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return "урока";
     return "уроков";
   }
-
   const lessonsHtml = count
     ? day.lessons.map(renderLesson).join("")
     : `<div class="empty-day">Нет занятий</div>`;
-
   const todayBadge = day.is_today ? `<span class="today-badge">сегодня</span>` : "";
   const todayClass = day.is_today ? "today" : "";
   const countBadge = `<span class="lesson-count">${count} ${plural(count)}</span>`;
-
   return `
     <div class="day-card ${todayClass}" data-date="${escapeHtml(day.date || "")}">
       <div class="day-header">
@@ -388,49 +477,61 @@ function render(data) {
   const sorted = [...data.days].sort(
     (a, b) => WEEKDAY_ORDER.indexOf(a.weekday) - WEEKDAY_ORDER.indexOf(b.weekday)
   );
-
   content.innerHTML = `<div class="days-grid">${sorted.map(renderDay).join("")}</div>`;
 }
 
-async function loadSchedule() {
+function renderEmptyWeek(monday) {
+  const content = document.getElementById("content");
+  content.innerHTML = `
+    <div class="status">
+      <div style="font-size:2rem;margin-bottom:12px;">📅</div>
+      На неделю <b>${escapeHtml(formatWeekRange(monday))}</b><br>
+      расписание пока не опубликовано.
+      <br><br>
+      <small>Попробуй вернуться к текущей неделе.</small>
+    </div>`;
+}
+
+async function loadWeek() {
   const content = document.getElementById("content");
   content.innerHTML = `<div class="status"><div class="spinner"></div>Загружаем расписание…</div>`;
 
+  // Текущая неделя лежит в schedule.json, остальные — в schedule_YYYY-MM-DD.json
+  const isCurrent = isCurrentWeek();
+  const filename = isCurrent ? "schedule.json" : `schedule_${formatMondayISO(currentMonday)}.json`;
+
   try {
-    const resp = await fetch("schedule.json?t=" + Date.now());
+    const resp = await fetch(filename + "?t=" + Date.now());
     if (!resp.ok) throw new Error("HTTP " + resp.status);
     const data = await resp.json();
     render(data);
   } catch (err) {
-    content.innerHTML = `
-      <div class="status">
-        Не удалось загрузить расписание 😕<br>
-        <small>${escapeHtml(err.message)}</small><br><br>
-        <small>Убедись, что файл <code>schedule.json</code> лежит рядом с <code>index.html</code>.</small>
-      </div>`;
+    if (!isCurrent) {
+      renderEmptyWeek(currentMonday);
+    } else {
+      content.innerHTML = `
+        <div class="status">
+          Не удалось загрузить расписание 😕<br>
+          <small>${escapeHtml(err.message)}</small>
+        </div>`;
+    }
   }
 }
 
-// Пересчёт подсветки «сейчас» каждые 30 секунд
 function refreshNowHighlight() {
   const todayCard = document.querySelector('.day-card.today');
   if (!todayCard) return;
-
   const now = new Date();
   todayCard.querySelectorAll('.lesson').forEach(el => {
     const start = el.dataset.start;
     const end = el.dataset.end;
     if (!start || !end) return;
-
     const [sh, sm] = start.split(':').map(Number);
     const [eh, em] = end.split(':').map(Number);
-
     const s = new Date(now); s.setHours(sh, sm, 0, 0);
     const e = new Date(now); e.setHours(eh, em, 0, 0);
-
     const isNow = now >= s && now < e;
     el.classList.toggle('is-now', isNow);
-
     const subjectEl = el.querySelector('.lesson-subject');
     const existing = subjectEl.querySelector('.now-badge');
     if (isNow && !existing) {
@@ -444,9 +545,13 @@ function refreshNowHighlight() {
   });
 }
 
-loadSchedule();
-setInterval(loadSchedule, 5 * 60 * 1000);   // перезагрузка данных раз в 5 минут
-setInterval(refreshNowHighlight, 30 * 1000); // подсветка «сейчас» раз в 30 секунд
+// ── Старт ──
+currentMonday = getMonday(new Date());
+updateNavUI();
+loadWeek();
+
+setInterval(loadWeek, 5 * 60 * 1000);
+setInterval(refreshNowHighlight, 30 * 1000);
 </script>
 </body>
 </html>
