@@ -739,9 +739,7 @@ function isLessonNow(lesson) {
 }
 
 // ── Значок предмета ──
-// Ключ ВСЕГДА берётся из оригинального l.subject (без пометки пола),
-// поэтому переименование не ломает поиск иконки.
-const ICON_DIR = "Lessons Icons/";
+const ICON_DIR = "Lessons Icons/"; // Имя папки с иконками
 const ICON_EXTS = ["png", "svg", "jpg", "jpeg", "webp"];
 
 function subjectIconKey(originalSubject) {
@@ -758,7 +756,9 @@ function renderSubjectIcon(originalSubject) {
   const key = subjectIconKey(originalSubject);
   if (!key) return "";
 
-  const firstUrl = ICON_DIR + encodeURIComponent(key) + "." + ICON_EXTS[0];
+  // Убрали encodeURIComponent, чтобы браузер сам корректно закодировал кириллицу и пробелы
+  const firstUrl = ICON_DIR + key + "." + ICON_EXTS[0];
+  
   return `<img class="subject-icon"
     src="${firstUrl}"
     alt=""
@@ -771,9 +771,10 @@ function renderSubjectIcon(originalSubject) {
 function subjectIconError(img) {
   const key = img.dataset.subj || "";
   let idx = parseInt(img.dataset.extIdx || "0", 10) + 1;
+  
   if (idx < ICON_EXTS.length) {
     img.dataset.extIdx = idx;
-    img.src = ICON_DIR + encodeURIComponent(key) + "." + ICON_EXTS[idx];
+    img.src = ICON_DIR + key + "." + ICON_EXTS[idx];
   } else {
     const span = document.createElement('span');
     span.className = 'subject-icon-fallback';
