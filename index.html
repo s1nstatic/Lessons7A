@@ -727,7 +727,7 @@ function isLessonNow(lesson) {
   return now >= start && now < end;
 }
 
-// ── Значок предмета ──
+// ── Значок предмета (С ОТЛАДКОЙ) ──
 const ICON_DIR = "Lessons Icons/"; 
 const ICON_EXTS = ["png", "svg", "jpg", "jpeg", "webp"];
 
@@ -745,20 +745,21 @@ function renderSubjectIcon(originalSubject) {
   const key = subjectIconKey(originalSubject);
   if (!key) return "";
 
-  // Кодируем спецсимволы для правильного поиска на сервере
   const encodedKey = encodeURIComponent(key);
   const firstUrl = ICON_DIR + encodedKey + "." + ICON_EXTS[0];
   
+  console.log("Ищу иконку:", firstUrl);
+
   return `<img class="subject-icon"
     src="${firstUrl}"
     alt=""
     loading="lazy"
     data-subj="${escapeHtml(encodedKey)}"
     data-ext-idx="0"
-    onerror="subjectIconError(this)">`;
+    onerror="subjectIconError(this, '${escapeHtml(key)}')">`;
 }
 
-function subjectIconError(img) {
+function subjectIconError(img, origKey) {
   const key = img.dataset.subj || "";
   let idx = parseInt(img.dataset.extIdx || "0", 10) + 1;
   
@@ -766,8 +767,12 @@ function subjectIconError(img) {
     img.dataset.extIdx = idx;
     img.src = ICON_DIR + key + "." + ICON_EXTS[idx];
   } else {
-    // Если иконка вообще не найдена — просто скрываем её, чтобы не портить текст
-    img.style.display = 'none';
+    // Отладка: показываем красную плашку вместо иконки
+    const span = document.createElement('span');
+    span.style.cssText = 'background:red;color:white;font-size:9px;padding:2px 4px;border-radius:3px;display:inline-block;';
+    span.title = "Не найдено: " + origKey;
+    span.textContent = "НЕТ: " + origKey;
+    img.replaceWith(span);
   }
 }
 
