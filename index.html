@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Расписание 7А — СОШ №96</title>
 <style>
+  /* ── Подключаем локальный шрифт ── */
+  @font-face {
+    font-family: 'MyFont';
+    src: url('MyFont.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
   :root {
     --bg: #f4f7f9;
     --card: #ffffff;
@@ -20,7 +29,8 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    /* Главный шрифт — твой локальный */
+    font-family: 'MyFont', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
@@ -334,8 +344,6 @@ let currentMonday = null;
 let originalData = null;
 
 // ── Логика кастомных названий ──
-// Ключ теперь формируется по самому тексту (например, "Алгебра" или "Ольховская Тамара Николаевна"), 
-// поэтому переименование применяется ко всем урокам сразу!
 function getCustom(key) {
   return localStorage.getItem("custom_" + key) || "";
 }
@@ -352,7 +360,7 @@ function promptCustom(key, currentText, type) {
   const newName = prompt(`Своё название для ${action}:\n(Оставь пустым, чтобы сбросить)`, current || currentText);
   if (newName !== null) {
     setCustom(key, newName);
-    loadWeek(); // Перерисовываем
+    loadWeek();
   }
 }
 
@@ -433,11 +441,9 @@ function isLessonNow(lesson) {
   return now >= start && now < end;
 }
 
-// Иконка карандаша
 const EDIT_SVG = `<svg class="edit-icon" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>`;
 
 function renderLessonInfo(l) {
-  // Глобальные ключи: только по названию предмета / имени учителя.
   const subjKey = "subj_" + (l.subject || "").trim();
   const subjCustom = getCustom(subjKey);
   const subjHtml = subjCustom ? escapeHtml(subjCustom) : escapeHtml(l.subject || "");
@@ -493,7 +499,6 @@ function renderDay(day) {
     let infoHtml = "";
     row.lessons.forEach((l, lIdx) => {
       const nowBadge = (isNow && lIdx === 0) ? `<span class="now-badge">СЕЙЧАС</span>` : "";
-      
       const customInfo = renderLessonInfo(l);
       infoHtml += customInfo.replace('</div>', nowBadge + '</div>'); 
     });
