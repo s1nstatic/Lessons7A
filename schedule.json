@@ -1,0 +1,330 @@
+{
+  "class": "7А",
+  "source": "https://site.mstimetables.ru/01a0421b9ae17fa8a2aebe7e7382ee27/groups/64",
+  "updated": "2026-12-01T11:54:04.154577Z",
+  "days": [
+    {
+      "weekday": "Понедельник",
+      "date": "30.11.2026",
+      "is_today": false,
+      "lessons": [
+        {
+          "time_start": "08:10",
+          "time_end": "08:50",
+          "subject": "Разговоры о важном",
+          "type": "Внеурочное занятие",
+          "group": "",
+          "teacher": "Шишлевский Сергей Сергеевич",
+          "room": "301"
+        },
+        {
+          "time_start": "08:55",
+          "time_end": "09:35",
+          "subject": "Алгебра",
+          "type": "",
+          "group": "",
+          "teacher": "Ольховская Тамара Николаевна",
+          "room": "206"
+        },
+        {
+          "time_start": "09:50",
+          "time_end": "10:30",
+          "subject": "ИЗО",
+          "type": "",
+          "group": "",
+          "teacher": "Елгина Екатерина Александровна",
+          "room": "103"
+        },
+        {
+          "time_start": "10:45",
+          "time_end": "11:25",
+          "subject": "Физ-ра",
+          "type": "",
+          "group": "",
+          "teacher": "Мерзляков Дмитрий Григорьевич",
+          "room": "сп.зал"
+        },
+        {
+          "time_start": "11:40",
+          "time_end": "12:20",
+          "subject": "Физика",
+          "type": "",
+          "group": "",
+          "teacher": "Пьянова Елена Алексеевна",
+          "room": "305"
+        },
+        {
+          "time_start": "12:35",
+          "time_end": "13:15",
+          "subject": "Русский язык",
+          "type": "",
+          "group": "",
+          "teacher": "Зотова Лариса Александровна",
+          "room": "214"
+        },
+        {
+          "time_start": "13:25",
+          "time_end": "14:05",
+          "subject": "Физ-ра",
+          "type": "",
+          "group": "",
+          "teacher": "Мерзляков Дмитрий Григорьевич",
+          "room": "сп.зал"
+        }
+      ]
+    },
+    {
+      "weekday": "Вторник",
+      "date": "01.12.2026",
+      "is_today": true,
+      "lessons": [
+        {
+          "time_start": "09:50",
+          "time_end": "10:30",
+          "subject": "Английский язык",
+          "type": "",
+          "group": "Девочки",
+          "teacher": "Кирюшкина Юлия Васильевна",
+          "room": "102"
+        },
+        {
+          "time_start": "10:45",
+          "time_end": "11:25",
+          "subject": "Геометрия",
+          "type": "",
+          "group": "",
+          "teacher": "Ольховская Тамара Николаевна",
+          "room": "206"
+        },
+        {
+          "time_start": "11:40",
+          "time_end": "12:20",
+          "subject": "Вероятность и статистика",
+          "type": "",
+          "group": "",
+          "teacher": "Ольховская Тамара Николаевна",
+          "room": "206"
+        },
+        {
+          "time_start": "12:35",
+          "time_end": "13:15",
+          "subject": "Английский язык",
+          "type": "",
+          "group": "Мальчики",
+          "teacher": "Кирюшкина Юлия Васильевна",
+          "room": "102"
+        },
+        {
+          "time_start": "12:35",
+          "time_end": "13:15",
+          "subject": "Труд (девочки)",
+          "type": "",
+          "group": "Девочки",
+          "teacher": "Вяткина Ольга Юрьевна",
+          "room": "111"
+        },
+        {
+          "time_start": "13:25",
+          "time_end": "14:05",
+          "subject": "Русский язык",
+          "type": "",
+          "group": "",
+          "teacher": "Агеева Евгения Васильевна",
+          "room": "214"
+        },
+        {
+          "time_start": "14:10",
+          "time_end": "14:50",
+          "subject": "Русский язык",
+          "type": "",
+          "group": "",
+          "teacher": "Агеева Евгения Васильевна",
+          "room": "214"
+        }
+      ]
+    },
+    {
+      "weekday": "Среда",
+      "date": "02.12.2026",
+      "is_today": false,
+      "lessons": [
+        {
+          "time_start": "10:45",
+          "time_end": "11:25",
+          "subject": "История",
+          "type": "",
+          "group": "",
+          "teacher": "Шишлевский Сергей Сергеевич",
+          "room": "301"
+        },
+        {
+          "time_start": "11:40",
+          "time_end": "12:20",
+          "subject": "География",
+          "type": "",
+          "group": "",
+          "teacher": "Кондратьева Светлана Николаевна",
+          "room": "202"
+        },
+        {
+          "time_start": "12:35",
+          "time_end": "13:15",
+          "subject": "Алгебра",
+          "type": "",
+          "group": "",
+          "teacher": "Ольховская Тамара Николаевна",
+          "room": "206"
+        },
+        {
+          "time_start": "13:25",
+          "time_end": "14:05",
+          "subject": "Русский язык",
+          "type": "",
+          "group": "",
+          "teacher": "Агеева Евгения Васильевна",
+          "room": "205"
+        },
+        {
+          "time_start": "14:10",
+          "time_end": "14:50",
+          "subject": "Литература",
+          "type": "",
+          "group": "",
+          "teacher": "Агеева Евгения Васильевна",
+          "room": "205"
+        }
+      ]
+    },
+    {
+      "weekday": "Четверг",
+      "date": "03.12.2026",
+      "is_today": false,
+      "lessons": [
+        {
+          "time_start": "08:10",
+          "time_end": "08:50",
+          "subject": "Английский язык",
+          "type": "",
+          "group": "Девочки",
+          "teacher": "Кирюшкина Юлия Васильевна",
+          "room": "102"
+        },
+        {
+          "time_start": "08:55",
+          "time_end": "09:35",
+          "subject": "Английский язык",
+          "type": "",
+          "group": "Мальчики",
+          "teacher": "Кирюшкина Юлия Васильевна",
+          "room": "102"
+        },
+        {
+          "time_start": "08:55",
+          "time_end": "09:35",
+          "subject": "Информатика",
+          "type": "",
+          "group": "Девочки",
+          "teacher": "Павлова Ирина Николаевна",
+          "room": "208"
+        },
+        {
+          "time_start": "09:50",
+          "time_end": "10:30",
+          "subject": "Биология",
+          "type": "",
+          "group": "",
+          "teacher": "Кравцова Анна Юрьевна",
+          "room": "203"
+        },
+        {
+          "time_start": "10:45",
+          "time_end": "11:25",
+          "subject": "Геометрия",
+          "type": "",
+          "group": "",
+          "teacher": "Ольховская Тамара Николаевна",
+          "room": "206"
+        },
+        {
+          "time_start": "11:40",
+          "time_end": "12:20",
+          "subject": "История",
+          "type": "",
+          "group": "",
+          "teacher": "Шишлевский Сергей Сергеевич",
+          "room": "301"
+        },
+        {
+          "time_start": "12:35",
+          "time_end": "13:15",
+          "subject": "Музыка",
+          "type": "",
+          "group": "",
+          "teacher": "Вяткина Ольга Юрьевна",
+          "room": "111"
+        },
+        {
+          "time_start": "13:25",
+          "time_end": "14:05",
+          "subject": "Информатика",
+          "type": "",
+          "group": "Мальчики",
+          "teacher": "Павлова Ирина Николаевна",
+          "room": "208"
+        },
+        {
+          "time_start": "13:25",
+          "time_end": "14:05",
+          "subject": "Труд (девочки)",
+          "type": "",
+          "group": "Девочки",
+          "teacher": "Вяткина Ольга Юрьевна",
+          "room": "111"
+        }
+      ]
+    },
+    {
+      "weekday": "Пятница",
+      "date": "04.12.2026",
+      "is_today": false,
+      "lessons": [
+        {
+          "time_start": "08:10",
+          "time_end": "08:50",
+          "subject": "Физика",
+          "type": "",
+          "group": "",
+          "teacher": "Пьянова Елена Алексеевна",
+          "room": "305"
+        },
+        {
+          "time_start": "08:55",
+          "time_end": "09:35",
+          "subject": "История",
+          "type": "",
+          "group": "",
+          "teacher": "Шишлевский Сергей Сергеевич",
+          "room": "301"
+        },
+        {
+          "time_start": "09:50",
+          "time_end": "10:30",
+          "subject": "Алгебра",
+          "type": "",
+          "group": "",
+          "teacher": "Ольховская Тамара Николаевна",
+          "room": "206"
+        },
+        {
+          "time_start": "10:45",
+          "time_end": "11:25",
+          "subject": "География",
+          "type": "",
+          "group": "",
+          "teacher": "Кондратьева Светлана Николаевна",
+          "room": "202"
+        }
+      ]
+    }
+  ]
+}
