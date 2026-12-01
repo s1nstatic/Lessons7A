@@ -143,7 +143,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 20px;
-    align-items: start; /* Карточки не растягиваются на всю высоту ряда */
+    align-items: start;
   }
 
   /* ── Карточка дня ── */
@@ -153,7 +153,7 @@
     border-radius: 8px;
     box-shadow: 0 1px 4px rgba(0,0,0,0.04);
     overflow: hidden;
-    height: fit-content; /* Высота ровно по содержимому */
+    height: fit-content;
   }
   .day-card.today {
     border-color: var(--today);
@@ -811,7 +811,15 @@ function renderLessonInfo(l) {
 }
 
 function renderDay(day) {
-  const lessonCount = day.lessons ? day.lessons.length : 0;
+  // ── ИСПРАВЛЕНИЕ: считаем уникальные временные слоты, а не количество уроков ──
+  // Уроки мальчиков и девочек в одном слоте считаются за один урок.
+  const uniqueSlots = new Set();
+  if (day.lessons) {
+    day.lessons.forEach(l => {
+      uniqueSlots.add(l.time_start + "-" + l.time_end);
+    });
+  }
+  const lessonCount = uniqueSlots.size;
 
   if (!day.lessons || !day.lessons.length) {
     return `
