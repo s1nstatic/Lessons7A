@@ -8,13 +8,13 @@
   :root {
     --bg: #0f172a;
     --card: #1e293b;
-    --card-hover: #273449;
     --accent: #38bdf8;
     --accent-2: #818cf8;
     --text: #e2e8f0;
     --text-dim: #94a3b8;
     --border: #334155;
     --today: #fbbf24;
+    --now: #ef4444;
     --radius: 14px;
   }
 
@@ -95,6 +95,19 @@
     vertical-align: middle;
   }
 
+  /* ── Счётчик уроков ── */
+  .day-subheader { margin: -6px 0 10px; }
+  .lesson-count {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(56,189,248,0.12);
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.2px;
+  }
+
   /* ── Урок ── */
   .lesson {
     display: flex;
@@ -153,6 +166,48 @@
   .lesson-meta .room {
     color: var(--accent);
     font-weight: 500;
+  }
+
+  /* ── Урок, который идёт прямо сейчас ── */
+  .lesson.is-now {
+    background: linear-gradient(90deg, rgba(239,68,68,0.18), rgba(239,68,68,0.04));
+    border-left: 3px solid var(--now);
+    border-radius: 8px;
+    padding-left: 9px;
+    margin-left: -3px;
+    animation: nowPulse 2s ease-in-out infinite;
+  }
+  .lesson.is-now .lesson-subject {
+    color: #fca5a5;
+    font-weight: 800;
+  }
+  .lesson.is-now .lesson-time {
+    color: var(--now);
+    font-weight: 800;
+  }
+  .lesson.is-now .lesson-meta {
+    color: #fecaca;
+  }
+  .now-badge {
+    display: inline-block;
+    background: var(--now);
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-left: 8px;
+    letter-spacing: 0.5px;
+    animation: nowBlink 1.2s ease-in-out infinite;
+    vertical-align: middle;
+  }
+  @keyframes nowPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
+    50%      { box-shadow: 0 0 0 6px rgba(239,68,68,0); }
+  }
+  @keyframes nowBlink {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.5; }
   }
 
   .empty-day {
@@ -248,14 +303,33 @@ function groupBadge(group) {
   return `<span class="lesson-group">${escapeHtml(group)}</span>`;
 }
 
+// Проверяет: идёт ли урок прямо сейчас (сегодня, по часам компьютера)
+function isLessonNow(lesson) {
+  if (!lesson.time_start || !lesson.time_end) return false;
+  if (!document.querySelector('.day-card.today')) return false;
+
+  const now = new Date();
+  const [sh, sm] = lesson.time_start.split(':').map(Number);
+  const [eh, em] = lesson.time_end.split(':').map(Number);
+
+  const start = new Date(now); start.setHours(sh, sm, 0, 0);
+  const end = new Date(now);   end.setHours(eh, em, 0, 0);
+
+  return now >= start && now < end;
+}
+
 function renderLesson(lesson) {
   const type = lesson.type ? `<span class="lesson-type">(${escapeHtml(lesson.type)})</span>` : "";
   const group = groupBadge(lesson.group);
   const room = lesson.room ? `<span class="room">каб. ${escapeHtml(lesson.room)}</span>` : "";
   const teacher = lesson.teacher ? `<span>${escapeHtml(lesson.teacher)}</span>` : "";
 
+  const isNow = isLessonNow(lesson);
+  const nowBadge = isNow ? `<span class="now-badge">СЕЙЧАС</span>` : "";
+  const nowClass = isNow ? "is-now" : "";
+
   return `
-    <div class="lesson">
+    <div class="lesson ${nowClass}" data-start="${escapeHtml(lesson.time_start || "")}" data-end="${escapeHtml(lesson.time_end || "")}">
       <div class="lesson-time">
         <div>${escapeHtml(lesson.time_start || "")}</div>
         <div class="dash">—</div>
@@ -263,7 +337,7 @@ function renderLesson(lesson) {
       </div>
       <div class="lesson-info">
         <div class="lesson-subject">
-          ${group}${escapeHtml(lesson.subject || "")}${type}
+          ${group}${escapeHtml(lesson.subject || "")}${type}${nowBadge}
         </div>
         <div class="lesson-meta">
           ${teacher}
@@ -274,19 +348,30 @@ function renderLesson(lesson) {
 }
 
 function renderDay(day) {
-  const lessonsHtml = day.lessons && day.lessons.length
+  const count = day.lessons ? day.lessons.length : 0;
+
+  function plural(n) {
+    const mod10 = n % 10, mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return "урок";
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return "урока";
+    return "уроков";
+  }
+
+  const lessonsHtml = count
     ? day.lessons.map(renderLesson).join("")
     : `<div class="empty-day">Нет занятий</div>`;
 
   const todayBadge = day.is_today ? `<span class="today-badge">сегодня</span>` : "";
   const todayClass = day.is_today ? "today" : "";
+  const countBadge = `<span class="lesson-count">${count} ${plural(count)}</span>`;
 
   return `
-    <div class="day-card ${todayClass}">
+    <div class="day-card ${todayClass}" data-date="${escapeHtml(day.date || "")}">
       <div class="day-header">
         <div class="day-name">${escapeHtml(day.weekday || "")}${todayBadge}</div>
         <div class="day-date">${escapeHtml(day.date || "")}</div>
       </div>
+      <div class="day-subheader">${countBadge}</div>
       ${lessonsHtml}
     </div>`;
 }
@@ -312,7 +397,7 @@ async function loadSchedule() {
   content.innerHTML = `<div class="status"><div class="spinner"></div>Загружаем расписание…</div>`;
 
   try {
-    const resp = await fetch("schedule.json?t=" + Date.now()); // cache-bust
+    const resp = await fetch("schedule.json?t=" + Date.now());
     if (!resp.ok) throw new Error("HTTP " + resp.status);
     const data = await resp.json();
     render(data);
@@ -326,8 +411,42 @@ async function loadSchedule() {
   }
 }
 
+// Пересчёт подсветки «сейчас» каждые 30 секунд
+function refreshNowHighlight() {
+  const todayCard = document.querySelector('.day-card.today');
+  if (!todayCard) return;
+
+  const now = new Date();
+  todayCard.querySelectorAll('.lesson').forEach(el => {
+    const start = el.dataset.start;
+    const end = el.dataset.end;
+    if (!start || !end) return;
+
+    const [sh, sm] = start.split(':').map(Number);
+    const [eh, em] = end.split(':').map(Number);
+
+    const s = new Date(now); s.setHours(sh, sm, 0, 0);
+    const e = new Date(now); e.setHours(eh, em, 0, 0);
+
+    const isNow = now >= s && now < e;
+    el.classList.toggle('is-now', isNow);
+
+    const subjectEl = el.querySelector('.lesson-subject');
+    const existing = subjectEl.querySelector('.now-badge');
+    if (isNow && !existing) {
+      const b = document.createElement('span');
+      b.className = 'now-badge';
+      b.textContent = 'СЕЙЧАС';
+      subjectEl.appendChild(b);
+    } else if (!isNow && existing) {
+      existing.remove();
+    }
+  });
+}
+
 loadSchedule();
-setInterval(loadSchedule, 5 * 60 * 1000); // авто-обновление раз в 5 минут
+setInterval(loadSchedule, 5 * 60 * 1000);   // перезагрузка данных раз в 5 минут
+setInterval(refreshNowHighlight, 30 * 1000); // подсветка «сейчас» раз в 30 секунд
 </script>
 </body>
 </html>
