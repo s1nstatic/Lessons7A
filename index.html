@@ -171,6 +171,7 @@
     padding-top: 6px;
   }
 
+  /* ── Стили для текста и карандашей ── */
   .lesson-subject {
     font-size: 0.9rem;
     font-weight: 500;
@@ -189,6 +190,30 @@
   .lesson-room {
     font-size: 0.8rem;
     color: var(--text-muted);
+  }
+
+  /* Карандаш */
+  .edit-icon {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-left: 6px;
+    vertical-align: text-bottom;
+    cursor: pointer;
+    opacity: 0.3;
+    transition: opacity 0.2s, transform 0.2s;
+    fill: var(--text-muted);
+  }
+  .edit-icon:hover {
+    opacity: 1;
+    transform: scale(1.15);
+    fill: var(--accent);
+  }
+
+  /* Текст, который был изменён пользователем (чтобы отличать от оригинала) */
+  .custom-text {
+    color: var(--accent);
+    font-weight: 600;
   }
 
   /* Группы (Мальчики / Девочки) */
@@ -260,7 +285,7 @@
   @media (max-width: 600px) {
     body { padding: 12px 8px 40px; }
     .week-nav { padding: 10px; flex-wrap: wrap; justify-content: center; gap: 10px; }
-    .week-btn .text { display: none; } /* Скрываем текст на мобильных, оставляем стрелки */
+    .week-btn .text { display: none; }
     .week-btn { padding: 8px; }
     .days-grid { grid-template-columns: 1fr; gap: 14px; }
     .day-title { font-size: 1rem; }
@@ -312,7 +337,30 @@ const WEEKDAY_ORDER = ["Понедельник", "Вторник", "Среда",
 const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 
 let currentMonday = null;
+let originalData = null; // Сырые данные с сервера (без кастомов)
 
+// ── Логика кастомных названий ──
+function getCustom(key) {
+  return localStorage.getItem("custom_" + key) || "";
+}
+function setCustom(key, value) {
+  if (value.trim() === "") {
+    localStorage.removeItem("custom_" + key);
+  } else {
+    localStorage.setItem("custom_" + key, value.trim());
+  }
+}
+function promptCustom(key, currentText, type) {
+  const current = getCustom(key);
+  const action = type === "subject" ? "предмета" : "учителя";
+  const newName = prompt(`Своё название для ${action}:\n(Оставь пустым, чтобы сбросить)`, current || currentText);
+  if (newName !== null) {
+    setCustom(key, newName);
+    loadWeek(); // Перерисовываем
+  }
+}
+
+// ── Утилиты ──
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -360,8 +408,7 @@ function updateNavUI() {
   if (!currentMonday) return;
   document.getElementById('weekRange').textContent = formatWeekRange(currentMonday);
   const current = isCurrentWeek();
-  const todayBtn = document.getElementById('todayBtn');
-  todayBtn.style.display = current ? 'none' : 'block';
+  document.getElementById('todayBtn').style.display = current ? 'none' : 'block';
 }
 
 function changeWeek(delta) {
@@ -382,42 +429,47 @@ function goToday() {
 function isLessonNow(lesson) {
   if (!lesson.time_start || !lesson.time_end) return false;
   if (!document.querySelector('.day-card.today')) return false;
-  
   const now = new Date();
   const [sh, sm] = lesson.time_start.split(':').map(Number);
   const [eh, em] = lesson.time_end.split(':').map(Number);
-  
   const start = new Date(now); start.setHours(sh, sm, 0, 0);
   const end = new Date(now);   end.setHours(eh, em, 0, 0);
-  
   return now >= start && now < end;
 }
 
-function renderLesson(lesson) {
-  const isNow = isLessonNow(lesson);
-  const nowBadge = isNow ? `<span class="now-badge">СЕЙЧАС</span>` : "";
-  const nowClass = isNow ? "is-now" : "";
+// Иконка карандаша
+const EDIT_SVG = `<svg class="edit-icon" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>`;
 
-  const typeStr = lesson.type ? ` <span class="lesson-type">(${escapeHtml(lesson.type)})</span>` : "";
+function renderLessonInfo(l, dayDate, rowIndex) {
+  // Ключ для localStorage: уникален для дня, времени и группы
+  const baseKey = `${dayDate}_${rowIndex}_${l.time_start || ''}_${l.group || ''}`;
   
-  const groupStr = lesson.group ? `<span class="group-label">${escapeHtml(lesson.group)}</span>` : "";
+  // Предмет
+  const subjKey = baseKey + "_subj";
+  const subjCustom = getCustom(subjKey);
+  const subjHtml = subjCustom
+    ? `<span class="custom-text">${escapeHtml(subjCustom)}</span>`
+    : escapeHtml(l.subject || "");
+  const editSubj = `<span onclick="promptCustom('${subjKey}', '${escapeHtml(l.subject || "").replace(/'/g, "\\'")}', 'subject')">${EDIT_SVG}</span>`;
+
+  // Учитель
+  const teachKey = baseKey + "_teach";
+  const teachCustom = getCustom(teachKey);
+  const teachHtml = teachCustom
+    ? `<span class="custom-text">${escapeHtml(teachCustom)}</span>`
+    : escapeHtml(l.teacher || "");
+  const editTeach = l.teacher ? `<span onclick="promptCustom('${teachKey}', '${escapeHtml(l.teacher || "").replace(/'/g, "\\'")}', 'teacher')">${EDIT_SVG}</span>` : "";
+
+  const typeStr = l.type ? ` <span class="lesson-type">(${escapeHtml(l.type)})</span>` : "";
+  const groupStr = l.group ? `<span class="group-label">${escapeHtml(l.group)}</span>` : "";
 
   return `
-    <tr class="lesson-row ${nowClass}" data-start="${escapeHtml(lesson.time_start || "")}" data-end="${escapeHtml(lesson.time_end || "")}">
-      <td class="time-cell">
-        <div>${escapeHtml(lesson.time_start || "")}</div>
-        <div class="dash">—</div>
-        <div>${escapeHtml(lesson.time_end || "")}</div>
-      </td>
-      <td class="lesson-info">
-        <div class="lesson-block">
-          ${groupStr}
-          <div class="lesson-subject">${escapeHtml(lesson.subject || "")}${typeStr}${nowBadge}</div>
-          <div class="lesson-teacher">${escapeHtml(lesson.teacher || "")}</div>
-          <div class="lesson-room">${escapeHtml(lesson.room || "")}</div>
-        </div>
-      </td>
-    </tr>`;
+    <div class="lesson-block">
+      ${groupStr}
+      <div class="lesson-subject">${subjHtml}${typeStr}${editSubj}</div>
+      <div class="lesson-teacher">${teachHtml}${editTeach}</div>
+      <div class="lesson-room">${escapeHtml(l.room || "")}</div>
+    </div>`;
 }
 
 function renderDay(day) {
@@ -429,12 +481,10 @@ function renderDay(day) {
       </div>`;
   }
 
-  // Группируем уроки по времени (чтобы объединить мальчиков/девочек в одну строку таблицы)
   const rows = [];
   day.lessons.forEach(lesson => {
     const timeKey = lesson.time_start + "-" + lesson.time_end;
     const existingRow = rows.find(r => r.timeKey === timeKey);
-    
     if (existingRow) {
       existingRow.lessons.push(lesson);
     } else {
@@ -448,23 +498,18 @@ function renderDay(day) {
   });
 
   let rowsHtml = "";
-  rows.forEach(row => {
+  rows.forEach((row, idx) => {
     const isNow = row.lessons.some(isLessonNow);
     const nowClass = isNow ? "is-now" : "";
     
     let infoHtml = "";
-    row.lessons.forEach(l => {
-      const typeStr = l.type ? ` <span class="lesson-type">(${escapeHtml(l.type)})</span>` : "";
-      const groupStr = l.group ? `<span class="group-label">${escapeHtml(l.group)}</span>` : "";
-      const nowBadge = isNow ? `<span class="now-badge">СЕЙЧАС</span>` : ""; // Бейдж на первый урок
-
-      infoHtml += `
-        <div class="lesson-block">
-          ${groupStr}
-          <div class="lesson-subject">${escapeHtml(l.subject || "")}${typeStr}${infoHtml === '' ? nowBadge : ''}</div>
-          <div class="lesson-teacher">${escapeHtml(l.teacher || "")}</div>
-          <div class="lesson-room">${escapeHtml(l.room || "")}</div>
-        </div>`;
+    row.lessons.forEach((l, lIdx) => {
+      const nowBadge = (isNow && lIdx === 0) ? `<span class="now-badge">СЕЙЧАС</span>` : "";
+      
+      // Вставляем бейдж прямо в заголовок предмета
+      const customInfo = renderLessonInfo(l, day.date, idx);
+      infoHtml += customInfo.replace('</div>', nowBadge + '</div>'); 
+      // Примечание: бейдж вставляется в конец блока subject, чтобы не ломать вёрстку
     });
 
     rowsHtml += `
@@ -532,6 +577,7 @@ async function loadWeek() {
     const resp = await fetch(filename + "?t=" + Date.now());
     if (!resp.ok) throw new Error("HTTP " + resp.status);
     const data = await resp.json();
+    originalData = data;
     render(data);
   } catch (err) {
     if (!isCurrent) {
@@ -558,12 +604,8 @@ function refreshNowHighlight() {
     const [eh, em] = end.split(':').map(Number);
     const s = new Date(now); s.setHours(sh, sm, 0, 0);
     const e = new Date(now); e.setHours(eh, em, 0, 0);
-    
-    // Подсветка строки
     const isNow = now >= s && now < e;
     el.classList.toggle('is-now', isNow);
-    
-    // Бейдж на первый предмет в строке
     const subjectEl = el.querySelector('.lesson-subject');
     const existing = el.querySelector('.now-badge');
     if (isNow && !existing && subjectEl) {
