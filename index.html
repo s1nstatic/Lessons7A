@@ -137,7 +137,6 @@
 
   .lesson-info { padding: 0; vertical-align: middle; }
 
-  /* ── Обычный одиночный урок ── */
   .lesson-block {
     padding: 4px 0;
     display: flex;
@@ -145,7 +144,6 @@
     justify-content: center;
   }
 
-  /* ── Сдвоенный урок (мальчики/девочки) с фигурной скобкой ── */
   .split-join {
     display: flex;
     align-items: stretch;
@@ -172,12 +170,36 @@
     flex-direction: column;
     gap: 6px;
   }
-  .split-join .join-items .lesson-block {
-    padding: 2px 0;
-  }
+  .split-join .join-items .lesson-block { padding: 2px 0; }
   .split-join .join-items .lesson-block + .lesson-block {
     border-top: 1px dashed var(--border);
     padding-top: 6px;
+  }
+
+  /* ── Значок предмета ── */
+  .subject-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .subject-icon {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+    object-fit: contain;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .subject-icon-fallback {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--text-muted);
   }
 
   .lesson-subject {
@@ -324,6 +346,7 @@
     th, td { padding: 8px 6px; }
     .time-cell { font-size: 0.75rem; }
     .join-brace { font-size: 2.2rem; width: 12px; }
+    .subject-icon, .subject-icon-fallback { width: 18px; height: 18px; }
   }
 </style>
 </head>
@@ -407,6 +430,18 @@
           <span class="slider"></span>
         </label>
       </div>
+
+      <!-- НОВЫЙ ПУНКТ -->
+      <div class="setting-item">
+        <div class="setting-label">
+          Значки предметов
+          <span class="setting-desc">Показывает иконки предметов из папки «Lessons Icon». Иконка ищется по оригинальному названию предмета и не пропадает при переименовании</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="subjectIconsToggle">
+          <span class="slider"></span>
+        </label>
+      </div>
     </div>
 
     <div class="tab-content" id="tab-custom">
@@ -441,7 +476,7 @@ const SETTINGS_KEY = "app_settings";
 
 function getSettings() {
   const saved = localStorage.getItem(SETTINGS_KEY);
-  return saved ? JSON.parse(saved) : { simpleGenderView: false, showLessonCount: false };
+  return saved ? JSON.parse(saved) : { simpleGenderView: false, showLessonCount: false, showSubjectIcons: false };
 }
 
 function saveSettings(settings) {
@@ -463,6 +498,7 @@ function openSettings() {
   const settings = getSettings();
   document.getElementById('simpleGenderToggle').checked = settings.simpleGenderView;
   document.getElementById('lessonCountToggle').checked = settings.showLessonCount;
+  document.getElementById('subjectIconsToggle').checked = !!settings.showSubjectIcons;
   renderCustomLists();
 }
 
@@ -495,6 +531,14 @@ document.getElementById('simpleGenderToggle').addEventListener('change', (e) => 
 document.getElementById('lessonCountToggle').addEventListener('change', (e) => {
   const settings = getSettings();
   settings.showLessonCount = e.target.checked;
+  saveSettings(settings);
+  render(originalData);
+});
+
+// ── НОВЫЙ переключатель значков ──
+document.getElementById('subjectIconsToggle').addEventListener('change', (e) => {
+  const settings = getSettings();
+  settings.showSubjectIcons = e.target.checked;
   saveSettings(settings);
   render(originalData);
 });
@@ -692,10 +736,58 @@ function isLessonNow(lesson) {
   return now >= start && now < end;
 }
 
-// ── Рендер одного урока (без обёртки строки) ──
+// ── Значок предмета ──
+// Ключ ВСЕГДА берётся из оригинального l.subject (без пометки пола),
+// поэтому переименование не ломает поиск иконки.
+const ICON_DIR = "Lessons Icon/";
+const ICON_EXTS = ["png", "svg", "jpg", "jpeg", "webp"];
+
+function subjectIconKey(originalSubject) {
+  return (originalSubject || "")
+    .trim()
+    .replace(/\s*\((мальчики|девочки)\)/gi, '')
+    .trim();
+}
+
+function renderSubjectIcon(originalSubject) {
+  const settings = getSettings();
+  if (!settings.showSubjectIcons) return "";
+
+  const key = subjectIconKey(originalSubject);
+  if (!key) return "";
+
+  // Первый формат — png. Дальше onerror перебирает остальные.
+  const firstUrl = ICON_DIR + encodeURIComponent(key) + "." + ICON_EXTS[0];
+  return `<img class="subject-icon"
+    src="${firstUrl}"
+    alt=""
+    loading="lazy"
+    data-subj="${escapeHtml(key)}"
+    data-ext-idx="0"
+    onerror="subjectIconError(this)">`;
+}
+
+function subjectIconError(img) {
+  const key = img.dataset.subj || "";
+  let idx = parseInt(img.dataset.extIdx || "0", 10) + 1;
+  if (idx < ICON_EXTS.length) {
+    img.dataset.extIdx = idx;
+    img.src = ICON_DIR + encodeURIComponent(key) + "." + ICON_EXTS[idx];
+  } else {
+    // Все форматы перебрали — заменяем на заглушку
+    const span = document.createElement('span');
+    span.className = 'subject-icon-fallback';
+    span.textContent = '📘';
+    span.title = key;
+    img.replaceWith(span);
+  }
+}
+
 function renderLessonBlock(l, isNow) {
-  let cleanSubj = (l.subject || "").trim().replace(/\s*\((мальчики|девочки)\)/gi, '').trim();
+  const originalSubject = (l.subject || "").trim();
+  let cleanSubj = originalSubject.replace(/\s*\((мальчики|девочки)\)/gi, '').trim();
   
+  // Кастомное имя — по ключу оригинала
   const subjKey = "subj_" + cleanSubj;
   const subjCustom = getCustom(subjKey);
   const subjHtml = subjCustom ? escapeHtml(subjCustom) : escapeHtml(cleanSubj);
@@ -718,17 +810,21 @@ function renderLessonBlock(l, isNow) {
 
   const groupStr = l.group ? `<span class="group-label">${escapeHtml(l.group)}</span>` : "";
 
+  // Значок строится по ОРИГИНАЛЬНОМУ предмету (не по кастомному имени)
+  const iconHtml = renderSubjectIcon(originalSubject);
+
   return `
     <div class="lesson-block ${genderClass}">
       ${groupStr}
-      <div class="lesson-subject">${subjHtml}${typeStr}</div>
+      <div class="lesson-subject">
+        <span class="subject-line">${iconHtml}<span>${subjHtml}${typeStr}</span></span>
+      </div>
       <div class="lesson-teacher">${teachHtml}</div>
       <div class="lesson-room">${escapeHtml(l.room || "")}</div>
     </div>`;
 }
 
 function renderDay(day) {
-  // Считаем уникальные временные слоты (мальчики+девочки в одном слоте = 1 урок)
   const uniqueSlots = new Set();
   if (day.lessons) {
     day.lessons.forEach(l => {
@@ -773,14 +869,12 @@ function renderDay(day) {
     const nowBadge = isNow ? `<span class="now-badge">СЕЙЧАС</span>` : "";
 
     if (row.lessons.length > 1) {
-      // ── Сдвоенный урок (мальчики/девочки) — с фигурной скобкой ──
       const blocks = row.lessons.map(l => renderLessonBlock(l, isNow)).join("");
       infoHtml = `
         <div class="split-join">
           <div class="join-brace">}</div>
           <div class="join-items">${blocks}</div>
         </div>`;
-      // Бейдж «СЕЙЧАС» вешаем на первый блок внутри
       if (isNow) {
         infoHtml = infoHtml.replace('</div>', nowBadge + '</div>');
       }
