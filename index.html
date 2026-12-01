@@ -81,7 +81,6 @@
   .week-center { display: flex; align-items: center; gap: 10px; font-size: 1rem; font-weight: 500; }
   .week-center svg { width: 18px; height: 18px; fill: var(--text-muted); }
   
-  /* Новый блок с датой */
   .week-date-trigger {
     display: flex; align-items: center; gap: 6px; cursor: pointer;
     padding: 6px 10px; border-radius: 6px; transition: background 0.2s;
@@ -89,20 +88,14 @@
   }
   .week-date-trigger:hover { background: #f1f5f9; color: var(--accent); }
 
-  .view-single-btn {
+  /* Кнопка "Вернуться на текущую неделю" */
+  .back-today-btn {
     background: var(--today); color: white; border: none; padding: 6px 14px;
     border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
     margin-left: 12px; transition: background 0.2s; display: none;
   }
-  .view-single-btn:hover { background: #d97706; }
-  body.showing-single .view-single-btn { display: block; }
-
-  .today-btn {
-    background: var(--accent); color: white; border: none; padding: 6px 14px;
-    border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
-    margin-left: 12px; transition: background 0.2s;
-  }
-  .today-btn:hover { background: #2563eb; }
+  .back-today-btn:hover { background: #d97706; }
+  body.not-today .back-today-btn { display: block; }
 
   .days-grid {
     display: grid;
@@ -245,7 +238,6 @@
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* ── Модальные окна ── */
   .modal-overlay {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.4);
     backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
@@ -326,7 +318,6 @@
   .btn-remove { background: transparent; border: none; color: var(--now); cursor: pointer; font-size: 0.8rem; }
   .btn-remove:hover { text-decoration: underline; }
 
-  /* ── Рулетка для выбора даты ── */
   .wheel-picker {
     display: flex;
     justify-content: center;
@@ -367,7 +358,6 @@
     font-weight: 700;
     font-size: 1.3rem;
   }
-  /* Центральная полоса выделения */
   .wheel-picker::before {
     content: '';
     position: absolute;
@@ -383,7 +373,6 @@
     z-index: 1;
     border-radius: 6px;
   }
-  /* Градиенты сверху и снизу */
   .wheel-picker::after {
     content: '';
     position: absolute;
@@ -456,13 +445,12 @@
     <div class="week-center">
       <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
       
-      <!-- Блок с датой (теперь кликабельный) -->
       <div class="week-date-trigger" onclick="openDatePicker()">
         <span id="weekRange">—</span>
       </div>
 
-      <button class="view-single-btn" id="viewSingleBtn" onclick="resetToWeek()">Показать всю неделю</button>
-      <button class="today-btn" id="todayBtn" onclick="goToday()" style="display:none;">Сегодня</button>
+      <!-- Кнопка возврата на текущую неделю -->
+      <button class="back-today-btn" id="backTodayBtn" onclick="goToday()">Вернуться на текущую неделю</button>
     </div>
 
     <button class="week-btn" onclick="changeWeek(1)">
@@ -581,9 +569,7 @@ const MONTHS_GEN = ["января","февраля","марта","апреля",
 
 let currentMonday = null;
 let originalData = null;
-
-// Переменная для хранения выбранной конкретной даты (если выбран режим "один день")
-let singleDate = null; 
+let singleDate = null; // Выбранная конкретная дата (если смотрим один день)
 
 const SETTINGS_KEY = "app_settings";
 
@@ -655,7 +641,6 @@ document.getElementById('subjectIconsToggle').addEventListener('change', (e) => 
   render(originalData);
 });
 
-// ── Кастомные имена ──
 function getCustom(key) { return localStorage.getItem("custom_" + key) || ""; }
 function setCustom(key, value) {
   if (value.trim() === "") localStorage.removeItem("custom_" + key);
@@ -796,22 +781,26 @@ function isCurrentWeek() {
 function updateNavUI() {
   if (!currentMonday) return;
 
+  const backBtn = document.getElementById('backTodayBtn');
+  
   if (singleDate) {
-    const d = new Date(singleDate);
+    const d = new Date(singleDate.split('.').reverse().join('-')); // DD.MM.YYYY -> YYYY-MM-DD
     document.getElementById('weekRange').textContent = `${d.getDate()} ${MONTHS_GEN[d.getMonth()]} ${d.getFullYear()} г.`;
-    document.body.classList.add('showing-single');
-    document.getElementById('todayBtn').style.display = 'none';
+    backBtn.style.display = 'block';
   } else {
     document.getElementById('weekRange').textContent = formatWeekRange(currentMonday);
-    document.body.classList.remove('showing-single');
-    const current = isCurrentWeek();
-    document.getElementById('todayBtn').style.display = current ? 'none' : 'block';
+    // Показываем кнопку, если это не текущая неделя
+    if (!isCurrentWeek()) {
+      backBtn.style.display = 'block';
+    } else {
+      backBtn.style.display = 'none';
+    }
   }
 }
 
 function changeWeek(delta) {
   if (!currentMonday) return;
-  singleDate = null; // Сбрасываем одиночный день при листании
+  singleDate = null;
   const d = new Date(currentMonday);
   d.setDate(d.getDate() + delta * 7);
   currentMonday = getMonday(d);
@@ -826,17 +815,12 @@ function goToday() {
   loadWeek();
 }
 
-function resetToWeek() {
-  singleDate = null;
-  updateNavUI();
-  loadWeek();
-}
-
 function isLessonNow(lesson) {
   if (!lesson.time_start || !lesson.time_end) return false;
-  const todayStr = getTodayStr();
-  // Если показываем один день — проверяем, совпадает ли он с сегодня
+  
+  // Если выбран один день — он должен быть сегодняшним
   if (singleDate) {
+    const todayStr = getTodayStr();
     if (singleDate !== todayStr) return false;
   } else {
     if (!document.querySelector('.day-card.today')) return false;
@@ -998,13 +982,13 @@ function render(data) {
   
   let sorted = [...data.days].sort((a, b) => WEEKDAY_ORDER.indexOf(a.weekday) - WEEKDAY_ORDER.indexOf(b.weekday));
 
-  // Если выбрана конкретная дата — оставляем ТОЛЬКО ОДИН ДЕНЬ
   if (singleDate) {
+    // Если выбрана конкретная дата — оставляем ТОЛЬКО её
     sorted = sorted.filter(day => day.date === singleDate);
   }
 
   if (sorted.length === 0) {
-    content.innerHTML = `<div class="status">На выбранную дату занятий нет.</div>`;
+    content.innerHTML = `<div class="status">На выбранную дату занятий нет или расписание ещё не опубликовано.</div>`;
     return;
   }
 
@@ -1103,8 +1087,10 @@ function renderWheel(id, items, selected, onSelect) {
     container.appendChild(div);
   });
 
-  // Скролл на выбранный элемент
-  container.scrollTop = selected * 40;
+  // Устанавливаем прокрутку на выбранный элемент (с небольшой задержкой для отрисовки)
+  setTimeout(() => {
+    container.scrollTop = selected * 40;
+  }, 10);
 
   // Обработка прокрутки (определение выбранного)
   let scrollTimeout;
@@ -1113,9 +1099,7 @@ function renderWheel(id, items, selected, onSelect) {
     scrollTimeout = setTimeout(() => {
       const centerIndex = Math.round(container.scrollTop / 40);
       if (items[centerIndex] !== undefined) {
-        // Снимаем выделение со всех
         Array.from(container.children).forEach(c => c.classList.remove('selected'));
-        // Выделяем текущий
         container.children[centerIndex].classList.add('selected');
         onSelect(items[centerIndex]);
       }
@@ -1124,14 +1108,13 @@ function renderWheel(id, items, selected, onSelect) {
 }
 
 function applySelectedDate() {
-  // Формируем дату в формате DD.MM.YYYY
   const d = String(pickerDay).padStart(2, '0');
   const m = String(pickerMonth + 1).padStart(2, '0');
   const y = pickerYear;
   
   singleDate = `${d}.${m}.${y}`;
   
-  // Вычисляем понедельник той недели, чтобы загрузить правильный файл
+  // Вычисляем понедельник той недели, чтобы загрузить правильный файл (если это другая неделя)
   const selected = new Date(y, pickerMonth, pickerDay);
   currentMonday = getMonday(selected);
   
