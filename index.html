@@ -143,6 +143,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 20px;
+    align-items: start; /* Карточки не растягиваются на всю высоту ряда */
   }
 
   /* ── Карточка дня ── */
@@ -152,6 +153,7 @@
     border-radius: 8px;
     box-shadow: 0 1px 4px rgba(0,0,0,0.04);
     overflow: hidden;
+    height: fit-content; /* Высота ровно по содержимому */
   }
   .day-card.today {
     border-color: var(--today);
@@ -600,9 +602,7 @@ function getAllSubjects() {
   const set = new Set();
   originalData.days.forEach(day => {
     day.lessons.forEach(l => {
-      // Очищаем название от "(Внеурочное занятие)" и подобного
       let subj = (l.subject || "").trim();
-      // Убираем мальчики/девочки в скобках
       subj = subj.replace(/\s*\((мальчики|девочки)\)/gi, '').trim();
       if (subj) set.add(subj);
     });
@@ -618,7 +618,7 @@ function handleTeacherSelect(select) {
   const newName = prompt(`Своё имя для учителя "${val}":\n(Оставь пустым, чтобы сбросить)`, current || val);
   if (newName !== null) {
     setCustom("teach_" + val, newName);
-    select.value = ""; // Сбрасываем селект
+    select.value = "";
     renderCustomLists();
     loadWeek();
   } else {
@@ -777,7 +777,6 @@ function isLessonNow(lesson) {
 }
 
 function renderLessonInfo(l) {
-  // Очищаем название предмета от "(девочки)" / "(мальчики)" для поиска кастома
   let cleanSubj = (l.subject || "").trim().replace(/\s*\((мальчики|девочки)\)/gi, '').trim();
   
   const subjKey = "subj_" + cleanSubj;
