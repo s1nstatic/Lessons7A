@@ -24,8 +24,6 @@
     --border-dark: #cbd5e1;
     --today: #f59e0b;
     --now: #ef4444;
-    
-    /* Цвета для полов */
     --boys: #3b82f6;
     --girls: #ec4899;
     --boys-bg: #eff6ff;
@@ -86,7 +84,7 @@
   .settings-btn:hover { border-color: var(--accent); color: var(--accent); }
   .settings-btn svg { width: 16px; height: 16px; fill: currentColor; }
 
-  /* ── Панель навигации по неделям ── */
+  /* ── Навигация по неделям ── */
   .week-nav {
     background: var(--card);
     border: 1px solid var(--border);
@@ -358,14 +356,17 @@
 
   /* Списки кастомных имен */
   .custom-list-header {
-    display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; margin-top: 16px;
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; margin-top: 16px;
   }
-  .custom-list-header h4 { font-size: 0.9rem; color: var(--text); font-weight: 600; }
-  .btn-add {
-    background: var(--accent); color: white; border: none; border-radius: 6px;
-    padding: 4px 10px; font-size: 0.8rem; cursor: pointer; transition: background 0.2s;
+  .custom-list-header h4 { font-size: 0.95rem; color: var(--text); font-weight: 600; }
+  
+  /* Выпадающие списки */
+  .custom-select {
+    width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 0.9rem; color: var(--text); background: var(--bg); margin-bottom: 8px;
+    outline: none; transition: border-color 0.2s;
   }
-  .btn-add:hover { background: #2563eb; }
+  .custom-select:focus { border-color: var(--accent); }
 
   .custom-item {
     display: flex; justify-content: space-between; align-items: center; padding: 8px 0;
@@ -482,15 +483,19 @@
       <!-- Учителя -->
       <div class="custom-list-header">
         <h4>Учителя</h4>
-        <button class="btn-add" onclick="addCustomTeacher()">+ Добавить</button>
       </div>
+      <select class="custom-select" id="teacherSelect" onchange="handleTeacherSelect(this)">
+        <option value="">-- Выберите учителя --</option>
+      </select>
       <div id="customTeachersList"></div>
 
       <!-- Предметы -->
       <div class="custom-list-header">
         <h4>Предметы</h4>
-        <button class="btn-add" onclick="addCustomSubject()">+ Добавить</button>
       </div>
+      <select class="custom-select" id="subjectSelect" onchange="handleSubjectSelect(this)">
+        <option value="">-- Выберите предмет --</option>
+      </select>
       <div id="customSubjectsList"></div>
     </div>
 
@@ -532,8 +537,6 @@ function openSettings() {
   const settings = getSettings();
   document.getElementById('simpleGenderToggle').checked = settings.simpleGenderView;
   document.getElementById('lessonCountToggle').checked = settings.showLessonCount;
-  
-  // Перерисовываем списки кастомов при открытии
   renderCustomLists();
 }
 
@@ -553,6 +556,7 @@ function switchTab(tabId) {
   } else if (tabId === 'custom') {
     document.querySelectorAll('.tab-btn')[1].classList.add('active');
     document.getElementById('tab-custom').classList.add('active');
+    renderCustomLists();
   }
 }
 
@@ -596,57 +600,62 @@ function getAllSubjects() {
   const set = new Set();
   originalData.days.forEach(day => {
     day.lessons.forEach(l => {
-      if (l.subject && l.subject.trim()) set.add(l.subject.trim());
+      // Очищаем название от "(Внеурочное занятие)" и подобного
+      let subj = (l.subject || "").trim();
+      // Убираем мальчики/девочки в скобках
+      subj = subj.replace(/\s*\((мальчики|девочки)\)/gi, '').trim();
+      if (subj) set.add(subj);
     });
   });
   return Array.from(set).sort();
 }
 
-// Функция для добавления кастомного учителя
-function addCustomTeacher() {
-  const teachers = getAllTeachers();
-  const teacherName = prompt(`Введите имя учителя из списка:\n\n${teachers.join("\n")}`);
-  if (!teacherName) return;
-  
-  const trimmed = teacherName.trim();
-  if (!teachers.includes(trimmed)) {
-    alert("Такого учителя нет в списке! Скопируйте имя точно.");
-    return;
-  }
-  
-  const customName = prompt(`Какое своё имя задать для учителя "${trimmed}"?`);
-  if (customName !== null) {
-    setCustom("teach_" + trimmed, customName);
+// Обработчики выбора из списка
+function handleTeacherSelect(select) {
+  const val = select.value;
+  if (!val) return;
+  const current = getCustom("teach_" + val);
+  const newName = prompt(`Своё имя для учителя "${val}":\n(Оставь пустым, чтобы сбросить)`, current || val);
+  if (newName !== null) {
+    setCustom("teach_" + val, newName);
+    select.value = ""; // Сбрасываем селект
     renderCustomLists();
     loadWeek();
+  } else {
+    select.value = "";
   }
 }
 
-// Функция для добавления кастомного предмета
-function addCustomSubject() {
-  const subjects = getAllSubjects();
-  const subjectName = prompt(`Введите название предмета из списка:\n\n${subjects.join("\n")}`);
-  if (!subjectName) return;
-  
-  const trimmed = subjectName.trim();
-  if (!subjects.includes(trimmed)) {
-    alert("Такого предмета нет в списке! Скопируйте название точно.");
-    return;
-  }
-  
-  const customName = prompt(`Какое своё имя задать для предмета "${trimmed}"?`);
-  if (customName !== null) {
-    setCustom("subj_" + trimmed, customName);
+function handleSubjectSelect(select) {
+  const val = select.value;
+  if (!val) return;
+  const current = getCustom("subj_" + val);
+  const newName = prompt(`Своё название для предмета "${val}":\n(Оставь пустым, чтобы сбросить)`, current || val);
+  if (newName !== null) {
+    setCustom("subj_" + val, newName);
+    select.value = "";
     renderCustomLists();
     loadWeek();
+  } else {
+    select.value = "";
   }
 }
 
-// Отрисовка списков в модалке
+// Отрисовка списков
 function renderCustomLists() {
   const teachers = getAllTeachers();
   const subjects = getAllSubjects();
 
+  // Заполняем селекты
+  const tSelect = document.getElementById('teacherSelect');
+  tSelect.innerHTML = '<option value="">-- Выберите учителя --</option>' + 
+    teachers.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+
+  const sSelect = document.getElementById('subjectSelect');
+  sSelect.innerHTML = '<option value="">-- Выберите предмет --</option>' + 
+    subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+
+  // Заполняем списки изменённых
   const tList = document.getElementById('customTeachersList');
   tList.innerHTML = "";
   teachers.forEach(t => {
@@ -664,7 +673,6 @@ function renderCustomLists() {
       tList.appendChild(el);
     }
   });
-  if (tList.innerHTML === "") tList.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);padding:8px 0;">Нет изменённых учителей</div>';
 
   const sList = document.getElementById('customSubjectsList');
   sList.innerHTML = "";
@@ -683,7 +691,6 @@ function renderCustomLists() {
       sList.appendChild(el);
     }
   });
-  if (sList.innerHTML === "") sList.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);padding:8px 0;">Нет изменённых предметов</div>';
 }
 
 function removeCustom(key) {
@@ -770,9 +777,12 @@ function isLessonNow(lesson) {
 }
 
 function renderLessonInfo(l) {
-  const subjKey = "subj_" + (l.subject || "").trim();
+  // Очищаем название предмета от "(девочки)" / "(мальчики)" для поиска кастома
+  let cleanSubj = (l.subject || "").trim().replace(/\s*\((мальчики|девочки)\)/gi, '').trim();
+  
+  const subjKey = "subj_" + cleanSubj;
   const subjCustom = getCustom(subjKey);
-  const subjHtml = subjCustom ? escapeHtml(subjCustom) : escapeHtml(l.subject || "");
+  const subjHtml = subjCustom ? escapeHtml(subjCustom) : escapeHtml(cleanSubj);
 
   const teachKey = "teach_" + (l.teacher || "").trim();
   const teachCustom = getCustom(teachKey);
