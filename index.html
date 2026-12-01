@@ -6,264 +6,248 @@
 <title>Расписание 7А — СОШ №96</title>
 <style>
   :root {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --accent: #38bdf8;
-    --accent-2: #818cf8;
-    --text: #e2e8f0;
-    --text-dim: #94a3b8;
-    --border: #334155;
-    --today: #fbbf24;
+    --bg: #f4f7f9;
+    --card: #ffffff;
+    --text: #333333;
+    --text-muted: #777777;
+    --accent: #3b82f6;
+    --border: #e2e8f0;
+    --border-dark: #cbd5e1;
+    --today: #f59e0b;
     --now: #ef4444;
-    --radius: 14px;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     background: var(--bg);
-    background-image: radial-gradient(circle at 20% 0%, #1e3a5f 0%, transparent 50%),
-                      radial-gradient(circle at 80% 100%, #312e81 0%, transparent 50%);
     color: var(--text);
     min-height: 100vh;
-    padding: 24px 16px 60px;
+    padding: 20px 16px 60px;
   }
 
-  .container { max-width: 1280px; margin: 0 auto; }
+  .container { max-width: 1200px; margin: 0 auto; }
 
-  header { text-align: center; margin-bottom: 24px; }
-  h1 {
-    font-size: clamp(1.6rem, 4vw, 2.4rem);
-    font-weight: 700;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin-bottom: 8px;
-  }
-  .subtitle { color: var(--text-dim); font-size: 0.95rem; }
-  .updated { font-size: 0.8rem; color: var(--text-dim); margin-top: 6px; opacity: 0.7; }
-
-  /* ── Навигация по неделям ── */
-  .week-nav {
+  /* ── Навигация (хлебные крошки) ── */
+  .breadcrumbs {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 24px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin: 24px auto 8px;
-    max-width: 640px;
-    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .breadcrumbs span { color: var(--accent); cursor: pointer; }
+  .breadcrumbs .sep { color: var(--border-dark); }
+
+  /* ── Панель навигации по неделям ── */
+  .week-nav {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
   }
   .week-btn {
-    background: var(--card);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 16px;
-    font-size: 0.9rem;
-    cursor: pointer;
-    transition: all 0.2s;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-  }
-  .week-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .week-btn:active { transform: scale(0.96); }
-  .week-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-  .week-btn:disabled:hover { border-color: var(--border); color: var(--text); }
-
-  .week-range {
-    flex: 1;
-    min-width: 180px;
-    text-align: center;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 16px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: var(--text);
-  }
-  .week-range .sub {
-    display: block;
-    font-size: 0.72rem;
-    font-weight: 500;
-    color: var(--text-dim);
-    margin-top: 2px;
-  }
-  .today-btn {
-    background: var(--today);
-    color: #1e293b;
+    background: transparent;
     border: none;
-    font-weight: 700;
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: background 0.2s;
+    user-select: none;
   }
-  .today-btn:hover { background: #fcd34d; color: #1e293b; }
+  .week-btn:hover { background: #f1f5f9; }
+  .week-btn:active { transform: scale(0.98); }
+  .week-btn svg { width: 16px; height: 16px; fill: currentColor; }
+  
+  .week-center {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .week-center svg { width: 18px; height: 18px; fill: var(--text-muted); }
+  
+  .today-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: 12px;
+    transition: background 0.2s;
+  }
+  .today-btn:hover { background: #2563eb; }
 
   /* ── Сетка дней ── */
   .days-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 18px;
-    margin-top: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
   }
 
+  /* ── Карточка дня ── */
   .day-card {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px;
-    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-    animation: fadeIn 0.4s ease both;
-  }
-  .day-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
-    border-color: var(--accent);
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    overflow: hidden;
   }
   .day-card.today {
     border-color: var(--today);
-    box-shadow: 0 0 0 1px var(--today), 0 8px 30px rgba(251,191,36,0.15);
+    box-shadow: 0 0 0 1px var(--today), 0 4px 12px rgba(245,158,11,0.1);
   }
 
   .day-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 16px;
-    padding-bottom: 12px;
-    border-bottom: 1px dashed var(--border);
-  }
-  .day-name { font-size: 1.15rem; font-weight: 600; }
-  .day-date { font-size: 0.85rem; color: var(--text-dim); }
-  .today-badge {
-    display: inline-block;
-    background: var(--today);
-    color: #1e293b;
-    font-size: 0.7rem;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 999px;
-    margin-left: 8px;
-    vertical-align: middle;
-  }
-
-  .day-subheader { margin: -6px 0 10px; }
-  .lesson-count {
-    display: inline-block;
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--accent);
-    background: rgba(56,189,248,0.12);
-    padding: 3px 10px;
-    border-radius: 999px;
-    letter-spacing: 0.2px;
-  }
-
-  .lesson {
-    display: flex;
-    gap: 12px;
-    padding: 10px 0;
-    border-bottom: 1px solid rgba(51,65,85,0.5);
-  }
-  .lesson:last-child { border-bottom: none; }
-
-  .lesson-time {
-    flex-shrink: 0;
-    width: 52px;
     text-align: center;
-    font-size: 0.75rem;
-    color: var(--accent);
-    font-weight: 600;
-    line-height: 1.5;
-    padding-top: 2px;
+    padding: 16px 12px;
+    border-bottom: 1px solid var(--border);
+    background: #fafbfc;
   }
-  .lesson-time .dash { color: var(--border); }
+  .day-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .day-title.today { color: var(--today); }
+  
+  /* Таблица уроков */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th, td {
+    border-bottom: 1px solid var(--border);
+    padding: 10px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  th.time-col { width: 60px; text-align: center; }
+  
+  /* Урок */
+  .lesson-row:last-child td { border-bottom: none; }
+  .lesson-row:hover { background: #f8fafc; }
+  
+  .time-cell {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text);
+    width: 60px;
+    line-height: 1.4;
+  }
+  .time-cell .dash { color: var(--border-dark); margin: 2px 0; }
 
-  .lesson-info { flex: 1; min-width: 0; }
+  .lesson-info { padding: 0; }
+  .lesson-block {
+    padding: 4px 0;
+  }
+  .lesson-block + .lesson-block {
+    border-top: 1px dashed var(--border);
+    margin-top: 4px;
+    padding-top: 6px;
+  }
 
   .lesson-subject {
-    font-weight: 600;
-    font-size: 0.95rem;
-    margin-bottom: 3px;
+    font-size: 0.9rem;
+    font-weight: 500;
     color: var(--text);
+    margin-bottom: 2px;
   }
   .lesson-type {
-    font-size: 0.7rem;
-    color: var(--accent-2);
-    font-weight: 500;
-    margin-left: 4px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: normal;
   }
-  .lesson-group {
-    display: inline-block;
-    font-size: 0.65rem;
+  .lesson-teacher {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .lesson-room {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  /* Группы (Мальчики / Девочки) */
+  .group-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 2px;
+  }
+  
+  /* Подсветка текущего урока */
+  .lesson-row.is-now {
+    background: #fef2f2;
+    position: relative;
+  }
+  .lesson-row.is-now::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--now);
+  }
+  .lesson-row.is-now .lesson-subject {
+    color: var(--now);
     font-weight: 700;
-    padding: 1px 6px;
-    border-radius: 6px;
-    margin-right: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
   }
-  .group-boys { background: rgba(56,189,248,0.18); color: #7dd3fc; }
-  .group-girls { background: rgba(244,114,182,0.18); color: #f9a8d4; }
-
-  .lesson-meta {
-    font-size: 0.78rem;
-    color: var(--text-dim);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 10px;
+  .lesson-row.is-now .time-cell {
+    color: var(--now);
+    font-weight: 700;
   }
-  .lesson-meta .room { color: var(--accent); font-weight: 500; }
-
-  .lesson.is-now {
-    background: linear-gradient(90deg, rgba(239,68,68,0.18), rgba(239,68,68,0.04));
-    border-left: 3px solid var(--now);
-    border-radius: 8px;
-    padding-left: 9px;
-    margin-left: -3px;
-    animation: nowPulse 2s ease-in-out infinite;
-  }
-  .lesson.is-now .lesson-subject { color: #fca5a5; font-weight: 800; }
-  .lesson.is-now .lesson-time { color: var(--now); font-weight: 800; }
-  .lesson.is-now .lesson-meta { color: #fecaca; }
   .now-badge {
     display: inline-block;
     background: var(--now);
-    color: #fff;
+    color: white;
     font-size: 0.65rem;
-    font-weight: 800;
-    padding: 2px 8px;
-    border-radius: 999px;
-    margin-left: 8px;
-    letter-spacing: 0.5px;
-    animation: nowBlink 1.2s ease-in-out infinite;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-left: 6px;
     vertical-align: middle;
-  }
-  @keyframes nowPulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
-    50%      { box-shadow: 0 0 0 6px rgba(239,68,68,0); }
+    animation: nowBlink 1.5s infinite;
   }
   @keyframes nowBlink {
     0%, 100% { opacity: 1; }
-    50%      { opacity: 0.5; }
+    50% { opacity: 0.6; }
   }
 
-  .empty-day {
-    color: var(--text-dim);
-    font-size: 0.85rem;
-    text-align: center;
-    padding: 20px 0;
-    font-style: italic;
-  }
-
+  /* Заглушка / ошибка */
   .status {
     text-align: center;
-    padding: 40px;
-    color: var(--text-dim);
+    padding: 60px 20px;
+    color: var(--text-muted);
+    font-size: 1rem;
+    background: var(--card);
+    border-radius: 8px;
+    border: 1px solid var(--border);
   }
   .spinner {
-    width: 32px; height: 32px;
+    width: 28px; height: 28px;
     border: 3px solid var(--border);
     border-top-color: var(--accent);
     border-radius: 50%;
@@ -271,30 +255,47 @@
     margin: 0 auto 16px;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
+  /* Адаптив */
   @media (max-width: 600px) {
-    body { padding: 16px 10px 40px; }
+    body { padding: 12px 8px 40px; }
+    .week-nav { padding: 10px; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .week-btn .text { display: none; } /* Скрываем текст на мобильных, оставляем стрелки */
+    .week-btn { padding: 8px; }
     .days-grid { grid-template-columns: 1fr; gap: 14px; }
-    .week-nav { gap: 8px; }
-    .week-btn { padding: 10px 12px; font-size: 0.82rem; }
-    .week-range { font-size: 0.85rem; padding: 10px 12px; min-width: 140px; }
+    .day-title { font-size: 1rem; }
+    th, td { padding: 8px 6px; }
+    .time-cell { font-size: 0.75rem; }
   }
 </style>
 </head>
 <body>
 <div class="container">
-  <header>
-    <h1>Расписание · 7А</h1>
-    <div class="subtitle">МБОУ «СОШ №96»</div>
-    <div class="updated" id="updated"></div>
-  </header>
+  
+  <div class="breadcrumbs">
+    <span>Расписание занятий</span>
+    <span class="sep">/</span>
+    <span>Классы</span>
+    <span class="sep">/</span>
+    <span style="color:var(--text-muted); cursor:default;">7А</span>
+  </div>
 
   <div class="week-nav">
-    <button class="week-btn" id="prevWeek" onclick="changeWeek(-1)">← Предыдущая</button>
-    <div class="week-range" id="weekRange">—</div>
-    <button class="week-btn" id="nextWeek" onclick="changeWeek(1)">Следующая →</button>
-    <button class="week-btn today-btn" id="todayBtn" onclick="goToday()">Сегодня</button>
+    <button class="week-btn" onclick="changeWeek(-1)">
+      <svg viewBox="0 0 24 24"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/></svg>
+      <span class="text">Предыдущая неделя</span>
+    </button>
+    
+    <div class="week-center">
+      <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
+      <span id="weekRange">—</span>
+      <button class="today-btn" id="todayBtn" onclick="goToday()" style="display:none;">Сегодня</button>
+    </div>
+
+    <button class="week-btn" onclick="changeWeek(1)">
+      <span class="text">Следующая неделя</span>
+      <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+    </button>
   </div>
 
   <div id="content">
@@ -303,13 +304,14 @@
       Загружаем расписание…
     </div>
   </div>
+
 </div>
 
 <script>
 const WEEKDAY_ORDER = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
 const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 
-let currentMonday = null; // понедельник открытой недели
+let currentMonday = null;
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({
@@ -319,8 +321,8 @@ function escapeHtml(s) {
 
 function getMonday(date) {
   const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
-  const day = d.getDay(); // 0=вс, 1=пн...
+  d.setHours(0,0,0,0);
+  const day = d.getDay();
   const diff = (day === 0 ? -6 : 1 - day);
   d.setDate(d.getDate() + diff);
   return d;
@@ -336,17 +338,16 @@ function formatMondayISO(monday) {
 function formatWeekRange(monday) {
   const sunday = new Date(monday);
   sunday.setDate(monday.getDate() + 6);
-
-  const d1 = monday.getDate();
-  const d2 = sunday.getDate();
-  const m1 = MONTHS[monday.getMonth()];
-  const m2 = MONTHS[sunday.getMonth()];
+  const d1 = String(monday.getDate()).padStart(2, '0');
+  const d2 = String(sunday.getDate()).padStart(2, '0');
+  const m1 = String(monday.getMonth() + 1).padStart(2, '0');
+  const m2 = String(sunday.getMonth() + 1).padStart(2, '0');
   const y1 = monday.getFullYear();
   const y2 = sunday.getFullYear();
 
-  if (y1 !== y2) return `${d1} ${m1} ${y1} — ${d2} ${m2} ${y2}`;
-  if (monday.getMonth() !== sunday.getMonth()) return `${d1} ${m1} — ${d2} ${m2} ${y1}`;
-  return `${d1}–${d2} ${m1} ${y1}`;
+  if (y1 !== y2) return `${d1}.${m1}.${y1} - ${d2}.${m2}.${y2}`;
+  if (monday.getMonth() !== sunday.getMonth()) return `${d1}.${m1} - ${d2}.${m2}.${y1}`;
+  return `${d1}.${m1}.${y1} - ${d2}.${m2}.${y1}`;
 }
 
 function isCurrentWeek() {
@@ -357,13 +358,10 @@ function isCurrentWeek() {
 
 function updateNavUI() {
   if (!currentMonday) return;
-
-  const range = document.getElementById('weekRange');
+  document.getElementById('weekRange').textContent = formatWeekRange(currentMonday);
   const current = isCurrentWeek();
-  range.innerHTML = `${escapeHtml(formatWeekRange(currentMonday))}` +
-    `<span class="sub">${current ? "Текущая неделя" : "Не текущая неделя"}</span>`;
-
-  document.getElementById('todayBtn').style.display = current ? 'none' : '';
+  const todayBtn = document.getElementById('todayBtn');
+  todayBtn.style.display = current ? 'none' : 'block';
 }
 
 function changeWeek(delta) {
@@ -381,102 +379,133 @@ function goToday() {
   loadWeek();
 }
 
-function formatUpdated(iso) {
-  if (!iso) return "";
-  try {
-    const d = new Date(iso);
-    return "Обновлено: " + d.toLocaleString("ru-RU", {
-      day: "2-digit", month: "2-digit", year: "numeric",
-      hour: "2-digit", minute: "2-digit"
-    });
-  } catch { return ""; }
-}
-
-function groupBadge(group) {
-  if (!group) return "";
-  const g = group.toLowerCase();
-  if (g.includes("мальч")) return `<span class="lesson-group group-boys">♂ ${escapeHtml(group)}</span>`;
-  if (g.includes("девоч")) return `<span class="lesson-group group-girls">♀ ${escapeHtml(group)}</span>`;
-  return `<span class="lesson-group">${escapeHtml(group)}</span>`;
-}
-
 function isLessonNow(lesson) {
   if (!lesson.time_start || !lesson.time_end) return false;
   if (!document.querySelector('.day-card.today')) return false;
+  
   const now = new Date();
   const [sh, sm] = lesson.time_start.split(':').map(Number);
   const [eh, em] = lesson.time_end.split(':').map(Number);
+  
   const start = new Date(now); start.setHours(sh, sm, 0, 0);
   const end = new Date(now);   end.setHours(eh, em, 0, 0);
+  
   return now >= start && now < end;
 }
 
 function renderLesson(lesson) {
-  const type = lesson.type ? `<span class="lesson-type">(${escapeHtml(lesson.type)})</span>` : "";
-  const group = groupBadge(lesson.group);
-  const room = lesson.room ? `<span class="room">каб. ${escapeHtml(lesson.room)}</span>` : "";
-  const teacher = lesson.teacher ? `<span>${escapeHtml(lesson.teacher)}</span>` : "";
-
   const isNow = isLessonNow(lesson);
   const nowBadge = isNow ? `<span class="now-badge">СЕЙЧАС</span>` : "";
   const nowClass = isNow ? "is-now" : "";
 
+  const typeStr = lesson.type ? ` <span class="lesson-type">(${escapeHtml(lesson.type)})</span>` : "";
+  
+  const groupStr = lesson.group ? `<span class="group-label">${escapeHtml(lesson.group)}</span>` : "";
+
   return `
-    <div class="lesson ${nowClass}" data-start="${escapeHtml(lesson.time_start || "")}" data-end="${escapeHtml(lesson.time_end || "")}">
-      <div class="lesson-time">
+    <tr class="lesson-row ${nowClass}" data-start="${escapeHtml(lesson.time_start || "")}" data-end="${escapeHtml(lesson.time_end || "")}">
+      <td class="time-cell">
         <div>${escapeHtml(lesson.time_start || "")}</div>
         <div class="dash">—</div>
         <div>${escapeHtml(lesson.time_end || "")}</div>
-      </div>
-      <div class="lesson-info">
-        <div class="lesson-subject">
-          ${group}${escapeHtml(lesson.subject || "")}${type}${nowBadge}
+      </td>
+      <td class="lesson-info">
+        <div class="lesson-block">
+          ${groupStr}
+          <div class="lesson-subject">${escapeHtml(lesson.subject || "")}${typeStr}${nowBadge}</div>
+          <div class="lesson-teacher">${escapeHtml(lesson.teacher || "")}</div>
+          <div class="lesson-room">${escapeHtml(lesson.room || "")}</div>
         </div>
-        <div class="lesson-meta">
-          ${teacher}
-          ${room}
-        </div>
-      </div>
-    </div>`;
+      </td>
+    </tr>`;
 }
 
 function renderDay(day) {
-  const count = day.lessons ? day.lessons.length : 0;
-  function plural(n) {
-    const mod10 = n % 10, mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return "урок";
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return "урока";
-    return "уроков";
+  if (!day.lessons || !day.lessons.length) {
+    return `
+      <div class="day-card ${day.is_today ? 'today' : ''}">
+        <div class="day-header"><div class="day-title ${day.is_today ? 'today' : ''}">${escapeHtml(day.weekday)} - ${escapeHtml(day.date)}</div></div>
+        <div style="padding:20px;text-align:center;color:var(--text-muted);font-size:0.9rem;">Нет занятий</div>
+      </div>`;
   }
-  const lessonsHtml = count
-    ? day.lessons.map(renderLesson).join("")
-    : `<div class="empty-day">Нет занятий</div>`;
-  const todayBadge = day.is_today ? `<span class="today-badge">сегодня</span>` : "";
-  const todayClass = day.is_today ? "today" : "";
-  const countBadge = `<span class="lesson-count">${count} ${plural(count)}</span>`;
+
+  // Группируем уроки по времени (чтобы объединить мальчиков/девочек в одну строку таблицы)
+  const rows = [];
+  day.lessons.forEach(lesson => {
+    const timeKey = lesson.time_start + "-" + lesson.time_end;
+    const existingRow = rows.find(r => r.timeKey === timeKey);
+    
+    if (existingRow) {
+      existingRow.lessons.push(lesson);
+    } else {
+      rows.push({
+        timeKey: timeKey,
+        time_start: lesson.time_start,
+        time_end: lesson.time_end,
+        lessons: [lesson]
+      });
+    }
+  });
+
+  let rowsHtml = "";
+  rows.forEach(row => {
+    const isNow = row.lessons.some(isLessonNow);
+    const nowClass = isNow ? "is-now" : "";
+    
+    let infoHtml = "";
+    row.lessons.forEach(l => {
+      const typeStr = l.type ? ` <span class="lesson-type">(${escapeHtml(l.type)})</span>` : "";
+      const groupStr = l.group ? `<span class="group-label">${escapeHtml(l.group)}</span>` : "";
+      const nowBadge = isNow ? `<span class="now-badge">СЕЙЧАС</span>` : ""; // Бейдж на первый урок
+
+      infoHtml += `
+        <div class="lesson-block">
+          ${groupStr}
+          <div class="lesson-subject">${escapeHtml(l.subject || "")}${typeStr}${infoHtml === '' ? nowBadge : ''}</div>
+          <div class="lesson-teacher">${escapeHtml(l.teacher || "")}</div>
+          <div class="lesson-room">${escapeHtml(l.room || "")}</div>
+        </div>`;
+    });
+
+    rowsHtml += `
+      <tr class="lesson-row ${nowClass}" data-start="${escapeHtml(row.time_start)}" data-end="${escapeHtml(row.time_end)}">
+        <td class="time-cell">
+          <div>${escapeHtml(row.time_start)}</div>
+          <div class="dash">—</div>
+          <div>${escapeHtml(row.time_end)}</div>
+        </td>
+        <td class="lesson-info">${infoHtml}</td>
+      </tr>`;
+  });
+
   return `
-    <div class="day-card ${todayClass}" data-date="${escapeHtml(day.date || "")}">
+    <div class="day-card ${day.is_today ? 'today' : ''}" data-date="${escapeHtml(day.date || "")}">
       <div class="day-header">
-        <div class="day-name">${escapeHtml(day.weekday || "")}${todayBadge}</div>
-        <div class="day-date">${escapeHtml(day.date || "")}</div>
+        <div class="day-title ${day.is_today ? 'today' : ''}">
+          ${escapeHtml(day.weekday)} - ${escapeHtml(day.date)}
+        </div>
       </div>
-      <div class="day-subheader">${countBadge}</div>
-      ${lessonsHtml}
+      <table>
+        <thead>
+          <tr>
+            <th class="time-col">#</th>
+            <th>Занятия</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+      </table>
     </div>`;
 }
 
 function render(data) {
   const content = document.getElementById("content");
-  document.getElementById("updated").textContent = formatUpdated(data.updated);
-
   if (!data.days || !data.days.length) {
     content.innerHTML = `<div class="status">Расписание пустое или не загрузилось.</div>`;
     return;
   }
-
-  const sorted = [...data.days].sort(
-    (a, b) => WEEKDAY_ORDER.indexOf(a.weekday) - WEEKDAY_ORDER.indexOf(b.weekday)
-  );
+  const sorted = [...data.days].sort((a, b) => WEEKDAY_ORDER.indexOf(a.weekday) - WEEKDAY_ORDER.indexOf(b.weekday));
   content.innerHTML = `<div class="days-grid">${sorted.map(renderDay).join("")}</div>`;
 }
 
@@ -488,15 +517,14 @@ function renderEmptyWeek(monday) {
       На неделю <b>${escapeHtml(formatWeekRange(monday))}</b><br>
       расписание пока не опубликовано.
       <br><br>
-      <small>Попробуй вернуться к текущей неделе.</small>
+      <button class="today-btn" style="margin:0;" onclick="goToday()">Вернуться к текущей неделе</button>
     </div>`;
 }
 
 async function loadWeek() {
   const content = document.getElementById("content");
   content.innerHTML = `<div class="status"><div class="spinner"></div>Загружаем расписание…</div>`;
-
-  // Текущая неделя лежит в schedule.json, остальные — в schedule_YYYY-MM-DD.json
+  
   const isCurrent = isCurrentWeek();
   const filename = isCurrent ? "schedule.json" : `schedule_${formatMondayISO(currentMonday)}.json`;
 
@@ -522,7 +550,7 @@ function refreshNowHighlight() {
   const todayCard = document.querySelector('.day-card.today');
   if (!todayCard) return;
   const now = new Date();
-  todayCard.querySelectorAll('.lesson').forEach(el => {
+  todayCard.querySelectorAll('.lesson-row').forEach(el => {
     const start = el.dataset.start;
     const end = el.dataset.end;
     if (!start || !end) return;
@@ -530,11 +558,15 @@ function refreshNowHighlight() {
     const [eh, em] = end.split(':').map(Number);
     const s = new Date(now); s.setHours(sh, sm, 0, 0);
     const e = new Date(now); e.setHours(eh, em, 0, 0);
+    
+    // Подсветка строки
     const isNow = now >= s && now < e;
     el.classList.toggle('is-now', isNow);
+    
+    // Бейдж на первый предмет в строке
     const subjectEl = el.querySelector('.lesson-subject');
-    const existing = subjectEl.querySelector('.now-badge');
-    if (isNow && !existing) {
+    const existing = el.querySelector('.now-badge');
+    if (isNow && !existing && subjectEl) {
       const b = document.createElement('span');
       b.className = 'now-badge';
       b.textContent = 'СЕЙЧАС';
@@ -545,7 +577,7 @@ function refreshNowHighlight() {
   });
 }
 
-// ── Старт ──
+// Старт
 currentMonday = getMonday(new Date());
 updateNavUI();
 loadWeek();
