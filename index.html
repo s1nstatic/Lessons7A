@@ -81,6 +81,22 @@
   .week-center { display: flex; align-items: center; gap: 10px; font-size: 1rem; font-weight: 500; }
   .week-center svg { width: 18px; height: 18px; fill: var(--text-muted); }
   
+  /* Новый блок с датой */
+  .week-date-trigger {
+    display: flex; align-items: center; gap: 6px; cursor: pointer;
+    padding: 6px 10px; border-radius: 6px; transition: background 0.2s;
+    user-select: none;
+  }
+  .week-date-trigger:hover { background: #f1f5f9; color: var(--accent); }
+
+  .view-single-btn {
+    background: var(--today); color: white; border: none; padding: 6px 14px;
+    border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    margin-left: 12px; transition: background 0.2s; display: none;
+  }
+  .view-single-btn:hover { background: #d97706; }
+  body.showing-single .view-single-btn { display: block; }
+
   .today-btn {
     background: var(--accent); color: white; border: none; padding: 6px 14px;
     border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
@@ -180,33 +196,18 @@
     padding-top: 6px;
   }
 
-  /* ── Значок предмета ── */
-  .subject-line {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
+  .subject-line { display: flex; align-items: center; gap: 6px; }
   .subject-icon {
-    width: 22px;
-    height: 22px;
-    flex: 0 0 auto;
-    object-fit: contain;
-    display: inline-block;
-    vertical-align: middle;
+    width: 22px; height: 22px; flex: 0 0 auto; object-fit: contain;
+    display: inline-block; vertical-align: middle;
   }
 
-  .lesson-subject {
-    font-size: 0.9rem; font-weight: 500; color: var(--text);
-    margin-bottom: 2px; transition: color 0.2s;
-  }
+  .lesson-subject { font-size: 0.9rem; font-weight: 500; color: var(--text); margin-bottom: 2px; transition: color 0.2s; }
   .lesson-type { font-size: 0.75rem; color: var(--text-muted); font-weight: normal; }
   .lesson-teacher { font-size: 0.8rem; color: var(--text-muted); }
   .lesson-room { font-size: 0.8rem; color: var(--text-muted); transition: color 0.2s; }
 
-  .group-label {
-    font-size: 0.75rem; color: var(--text-muted); display: block;
-    margin-bottom: 2px; font-weight: 600;
-  }
+  .group-label { font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 2px; font-weight: 600; }
   
   body.simple-gender-view .lesson-block.is-boys .lesson-subject { color: var(--boys); font-weight: 700; }
   body.simple-gender-view .lesson-block.is-boys .lesson-room { color: var(--boys); font-weight: 600; }
@@ -219,7 +220,6 @@
   body.simple-gender-view .lesson-block.is-single-gender .group-label { display: none; }
   body.simple-gender-view .lesson-block.is-boys { background: var(--boys-bg); border-radius: 6px; padding: 6px; margin: -2px 0; }
   body.simple-gender-view .lesson-block.is-girls { background: var(--girls-bg); border-radius: 6px; padding: 6px; margin: -2px 0; }
-
   body.simple-gender-view .split-join .join-items .lesson-block.is-boys { margin: 0; }
   body.simple-gender-view .split-join .join-items .lesson-block.is-girls { margin: 0; }
 
@@ -245,6 +245,7 @@
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
+  /* ── Модальные окна ── */
   .modal-overlay {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.4);
     backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
@@ -306,10 +307,7 @@
   input:checked + .slider { background-color: var(--accent); }
   input:checked + .slider:before { transform: translateX(20px); }
 
-  .custom-list-header {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 8px; margin-top: 16px;
-  }
+  .custom-list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; margin-top: 16px; }
   .custom-list-header h4 { font-size: 0.95rem; color: var(--text); font-weight: 600; }
   
   .custom-select {
@@ -328,6 +326,93 @@
   .btn-remove { background: transparent; border: none; color: var(--now); cursor: pointer; font-size: 0.8rem; }
   .btn-remove:hover { text-decoration: underline; }
 
+  /* ── Рулетка для выбора даты ── */
+  .wheel-picker {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0;
+    height: 180px;
+    position: relative;
+  }
+  .wheel-col {
+    flex: 1;
+    height: 100%;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    position: relative;
+    border-radius: 8px;
+    background: var(--bg);
+    padding: 70px 0;
+    scrollbar-width: none;
+  }
+  .wheel-col::-webkit-scrollbar { display: none; }
+  .wheel-item {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    scroll-snap-align: center;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: color 0.2s, font-weight 0.2s;
+    cursor: pointer;
+    user-select: none;
+  }
+  .wheel-item.selected {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 1.3rem;
+  }
+  /* Центральная полоса выделения */
+  .wheel-picker::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 40px;
+    transform: translateY(-50%);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: rgba(59, 130, 246, 0.05);
+    pointer-events: none;
+    z-index: 1;
+    border-radius: 6px;
+  }
+  /* Градиенты сверху и снизу */
+  .wheel-picker::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    background: linear-gradient(to bottom, var(--card) 0%, transparent 20%, transparent 80%, var(--card) 100%);
+    z-index: 2;
+    border-radius: 8px;
+  }
+
+  .date-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .btn-primary {
+    background: var(--accent); color: white; border: none;
+    padding: 10px 20px; border-radius: 8px; font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .btn-primary:hover { background: #2563eb; }
+  .btn-secondary {
+    background: transparent; color: var(--text-muted); border: 1px solid var(--border);
+    padding: 10px 20px; border-radius: 8px; font-size: 0.95rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: var(--bg); color: var(--text); }
+
   @media (max-width: 600px) {
     body { padding: 12px 8px 40px; }
     .top-bar { flex-direction: column; align-items: flex-start; }
@@ -340,6 +425,8 @@
     .time-cell { font-size: 0.75rem; }
     .join-brace { font-size: 2.2rem; width: 12px; }
     .subject-icon { width: 18px; height: 18px; }
+    .wheel-picker { height: 150px; }
+    .wheel-col { padding: 55px 0; }
   }
 </style>
 </head>
@@ -368,7 +455,13 @@
     
     <div class="week-center">
       <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
-      <span id="weekRange">—</span>
+      
+      <!-- Блок с датой (теперь кликабельный) -->
+      <div class="week-date-trigger" onclick="openDatePicker()">
+        <span id="weekRange">—</span>
+      </div>
+
+      <button class="view-single-btn" id="viewSingleBtn" onclick="resetToWeek()">Показать всю неделю</button>
       <button class="today-btn" id="todayBtn" onclick="goToday()" style="display:none;">Сегодня</button>
     </div>
 
@@ -387,6 +480,7 @@
 
 </div>
 
+<!-- Модальное окно Настроек -->
 <div class="modal-overlay" id="settingsModal" onclick="closeSettings(event)">
   <div class="modal-content" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -457,12 +551,39 @@
   </div>
 </div>
 
+<!-- Модальное окно Выбора Даты -->
+<div class="modal-overlay" id="dateModal" onclick="closeDatePicker(event)">
+  <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 380px;">
+    <div class="modal-header">
+      <div class="modal-title">Выберите дату</div>
+      <button class="modal-close" onclick="closeDatePicker()">
+        <svg viewBox="0 0 24 24" width="24" height="24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" fill="currentColor"/></svg>
+      </button>
+    </div>
+    
+    <div class="wheel-picker">
+      <div class="wheel-col" id="wheelDay"></div>
+      <div class="wheel-col" id="wheelMonth"></div>
+      <div class="wheel-col" id="wheelYear"></div>
+    </div>
+
+    <div class="date-modal-footer">
+      <button class="btn-secondary" onclick="closeDatePicker()">Отмена</button>
+      <button class="btn-primary" onclick="applySelectedDate()">Посмотреть</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const WEEKDAY_ORDER = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
-const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const MONTHS_GEN = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 
 let currentMonday = null;
 let originalData = null;
+
+// Переменная для хранения выбранной конкретной даты (если выбран режим "один день")
+let singleDate = null; 
 
 const SETTINGS_KEY = "app_settings";
 
@@ -534,9 +655,8 @@ document.getElementById('subjectIconsToggle').addEventListener('change', (e) => 
   render(originalData);
 });
 
-function getCustom(key) {
-  return localStorage.getItem("custom_" + key) || "";
-}
+// ── Кастомные имена ──
+function getCustom(key) { return localStorage.getItem("custom_" + key) || ""; }
 function setCustom(key, value) {
   if (value.trim() === "") localStorage.removeItem("custom_" + key);
   else localStorage.setItem("custom_" + key, value.trim());
@@ -546,9 +666,7 @@ function getAllTeachers() {
   if (!originalData || !originalData.days) return [];
   const set = new Set();
   originalData.days.forEach(day => {
-    day.lessons.forEach(l => {
-      if (l.teacher && l.teacher.trim()) set.add(l.teacher.trim());
-    });
+    day.lessons.forEach(l => { if (l.teacher && l.teacher.trim()) set.add(l.teacher.trim()); });
   });
   return Array.from(set).sort();
 }
@@ -558,8 +676,7 @@ function getAllSubjects() {
   const set = new Set();
   originalData.days.forEach(day => {
     day.lessons.forEach(l => {
-      let subj = (l.subject || "").trim();
-      subj = subj.replace(/\s*\((мальчики|девочки)\)/gi, '').trim();
+      let subj = (l.subject || "").trim().replace(/\s*\((мальчики|девочки)\)/gi, '').trim();
       if (subj) set.add(subj);
     });
   });
@@ -571,14 +688,8 @@ function handleTeacherSelect(select) {
   if (!val) return;
   const current = getCustom("teach_" + val);
   const newName = prompt(`Своё имя для учителя "${val}":\n(Оставь пустым, чтобы сбросить)`, current || val);
-  if (newName !== null) {
-    setCustom("teach_" + val, newName);
-    select.value = "";
-    renderCustomLists();
-    loadWeek();
-  } else {
-    select.value = "";
-  }
+  if (newName !== null) { setCustom("teach_" + val, newName); select.value = ""; renderCustomLists(); loadWeek(); } 
+  else { select.value = ""; }
 }
 
 function handleSubjectSelect(select) {
@@ -586,14 +697,8 @@ function handleSubjectSelect(select) {
   if (!val) return;
   const current = getCustom("subj_" + val);
   const newName = prompt(`Своё название для предмета "${val}":\n(Оставь пустым, чтобы сбросить)`, current || val);
-  if (newName !== null) {
-    setCustom("subj_" + val, newName);
-    select.value = "";
-    renderCustomLists();
-    loadWeek();
-  } else {
-    select.value = "";
-  }
+  if (newName !== null) { setCustom("subj_" + val, newName); select.value = ""; renderCustomLists(); loadWeek(); } 
+  else { select.value = ""; }
 }
 
 function renderCustomLists() {
@@ -645,16 +750,10 @@ function renderCustomLists() {
   });
 }
 
-function removeCustom(key) {
-  setCustom(key, "");
-  renderCustomLists();
-  loadWeek();
-}
+function removeCustom(key) { setCustom(key, ""); renderCustomLists(); loadWeek(); }
 
 function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[c]));
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 function getMonday(date) {
@@ -696,13 +795,23 @@ function isCurrentWeek() {
 
 function updateNavUI() {
   if (!currentMonday) return;
-  document.getElementById('weekRange').textContent = formatWeekRange(currentMonday);
-  const current = isCurrentWeek();
-  document.getElementById('todayBtn').style.display = current ? 'none' : 'block';
+
+  if (singleDate) {
+    const d = new Date(singleDate);
+    document.getElementById('weekRange').textContent = `${d.getDate()} ${MONTHS_GEN[d.getMonth()]} ${d.getFullYear()} г.`;
+    document.body.classList.add('showing-single');
+    document.getElementById('todayBtn').style.display = 'none';
+  } else {
+    document.getElementById('weekRange').textContent = formatWeekRange(currentMonday);
+    document.body.classList.remove('showing-single');
+    const current = isCurrentWeek();
+    document.getElementById('todayBtn').style.display = current ? 'none' : 'block';
+  }
 }
 
 function changeWeek(delta) {
   if (!currentMonday) return;
+  singleDate = null; // Сбрасываем одиночный день при листании
   const d = new Date(currentMonday);
   d.setDate(d.getDate() + delta * 7);
   currentMonday = getMonday(d);
@@ -711,14 +820,28 @@ function changeWeek(delta) {
 }
 
 function goToday() {
+  singleDate = null;
   currentMonday = getMonday(new Date());
+  updateNavUI();
+  loadWeek();
+}
+
+function resetToWeek() {
+  singleDate = null;
   updateNavUI();
   loadWeek();
 }
 
 function isLessonNow(lesson) {
   if (!lesson.time_start || !lesson.time_end) return false;
-  if (!document.querySelector('.day-card.today')) return false;
+  const todayStr = getTodayStr();
+  // Если показываем один день — проверяем, совпадает ли он с сегодня
+  if (singleDate) {
+    if (singleDate !== todayStr) return false;
+  } else {
+    if (!document.querySelector('.day-card.today')) return false;
+  }
+
   const now = new Date();
   const [sh, sm] = lesson.time_start.split(':').map(Number);
   const [eh, em] = lesson.time_end.split(':').map(Number);
@@ -727,15 +850,19 @@ function isLessonNow(lesson) {
   return now >= start && now < end;
 }
 
-// ── Значок предмета (С ОТЛАДКОЙ) ──
+function getTodayStr() {
+  const n = new Date();
+  const d = String(n.getDate()).padStart(2, '0');
+  const m = String(n.getMonth() + 1).padStart(2, '0');
+  const y = n.getFullYear();
+  return `${d}.${m}.${y}`;
+}
+
 const ICON_DIR = "Lessons Icons/"; 
 const ICON_EXTS = ["png", "svg", "jpg", "jpeg", "webp"];
 
 function subjectIconKey(originalSubject) {
-  return (originalSubject || "")
-    .trim()
-    .replace(/\s*\((мальчики|девочки)\)/gi, '')
-    .trim();
+  return (originalSubject || "").trim().replace(/\s*\((мальчики|девочки)\)/gi, '').trim();
 }
 
 function renderSubjectIcon(originalSubject) {
@@ -747,32 +874,18 @@ function renderSubjectIcon(originalSubject) {
 
   const encodedKey = encodeURIComponent(key);
   const firstUrl = ICON_DIR + encodedKey + "." + ICON_EXTS[0];
-  
-  console.log("Ищу иконку:", firstUrl);
 
-  return `<img class="subject-icon"
-    src="${firstUrl}"
-    alt=""
-    loading="lazy"
-    data-subj="${escapeHtml(encodedKey)}"
-    data-ext-idx="0"
-    onerror="subjectIconError(this, '${escapeHtml(key)}')">`;
+  return `<img class="subject-icon" src="${firstUrl}" alt="" loading="lazy" data-subj="${escapeHtml(encodedKey)}" data-ext-idx="0" onerror="subjectIconError(this)">`;
 }
 
-function subjectIconError(img, origKey) {
+function subjectIconError(img) {
   const key = img.dataset.subj || "";
   let idx = parseInt(img.dataset.extIdx || "0", 10) + 1;
-  
   if (idx < ICON_EXTS.length) {
     img.dataset.extIdx = idx;
     img.src = ICON_DIR + key + "." + ICON_EXTS[idx];
   } else {
-    // Отладка: показываем красную плашку вместо иконки
-    const span = document.createElement('span');
-    span.style.cssText = 'background:red;color:white;font-size:9px;padding:2px 4px;border-radius:3px;display:inline-block;';
-    span.title = "Не найдено: " + origKey;
-    span.textContent = "НЕТ: " + origKey;
-    img.replaceWith(span);
+    img.style.display = 'none';
   }
 }
 
@@ -801,7 +914,6 @@ function renderLessonBlock(l, isNow) {
   }
 
   const groupStr = l.group ? `<span class="group-label">${escapeHtml(l.group)}</span>` : "";
-
   const iconHtml = renderSubjectIcon(originalSubject);
 
   return `
@@ -818,9 +930,7 @@ function renderLessonBlock(l, isNow) {
 function renderDay(day) {
   const uniqueSlots = new Set();
   if (day.lessons) {
-    day.lessons.forEach(l => {
-      uniqueSlots.add(l.time_start + "-" + l.time_end);
-    });
+    day.lessons.forEach(l => { uniqueSlots.add(l.time_start + "-" + l.time_end); });
   }
   const lessonCount = uniqueSlots.size;
 
@@ -839,15 +949,9 @@ function renderDay(day) {
   day.lessons.forEach(lesson => {
     const timeKey = lesson.time_start + "-" + lesson.time_end;
     const existingRow = rows.find(r => r.timeKey === timeKey);
-    if (existingRow) {
-      existingRow.lessons.push(lesson);
-    } else {
-      rows.push({
-        timeKey: timeKey,
-        time_start: lesson.time_start,
-        time_end: lesson.time_end,
-        lessons: [lesson]
-      });
+    if (existingRow) { existingRow.lessons.push(lesson); }
+    else {
+      rows.push({ timeKey: timeKey, time_start: lesson.time_start, time_end: lesson.time_end, lessons: [lesson] });
     }
   });
 
@@ -861,28 +965,16 @@ function renderDay(day) {
 
     if (row.lessons.length > 1) {
       const blocks = row.lessons.map(l => renderLessonBlock(l, isNow)).join("");
-      infoHtml = `
-        <div class="split-join">
-          <div class="join-brace">}</div>
-          <div class="join-items">${blocks}</div>
-        </div>`;
-      if (isNow) {
-        infoHtml = infoHtml.replace('</div>', nowBadge + '</div>');
-      }
+      infoHtml = `<div class="split-join"><div class="join-brace">}</div><div class="join-items">${blocks}</div></div>`;
+      if (isNow) infoHtml = infoHtml.replace('</div>', nowBadge + '</div>');
     } else {
       infoHtml = renderLessonBlock(row.lessons[0], isNow);
-      if (isNow) {
-        infoHtml = infoHtml.replace('</div>', nowBadge + '</div>');
-      }
+      if (isNow) infoHtml = infoHtml.replace('</div>', nowBadge + '</div>');
     }
 
     rowsHtml += `
       <tr class="lesson-row ${nowClass}" data-start="${escapeHtml(row.time_start)}" data-end="${escapeHtml(row.time_end)}">
-        <td class="time-cell">
-          <div>${escapeHtml(row.time_start)}</div>
-          <div class="dash">—</div>
-          <div>${escapeHtml(row.time_end)}</div>
-        </td>
+        <td class="time-cell"><div>${escapeHtml(row.time_start)}</div><div class="dash">—</div><div>${escapeHtml(row.time_end)}</div></td>
         <td class="lesson-info">${infoHtml}</td>
       </tr>`;
   });
@@ -890,22 +982,10 @@ function renderDay(day) {
   return `
     <div class="day-card ${day.is_today ? 'today' : ''}" data-date="${escapeHtml(day.date || "")}">
       <div class="day-header">
-        <div class="day-title ${day.is_today ? 'today' : ''}">
-          ${escapeHtml(day.weekday)} - ${escapeHtml(day.date)}
-        </div>
+        <div class="day-title ${day.is_today ? 'today' : ''}">${escapeHtml(day.weekday)} - ${escapeHtml(day.date)}</div>
         <div class="lesson-count-badge">УРОКОВ: ${lessonCount}</div>
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th class="time-col">#</th>
-            <th>Занятия</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rowsHtml}
-        </tbody>
-      </table>
+      <table><thead><tr><th class="time-col">#</th><th>Занятия</th></tr></thead><tbody>${rowsHtml}</tbody></table>
     </div>`;
 }
 
@@ -915,7 +995,19 @@ function render(data) {
     content.innerHTML = `<div class="status">Расписание пустое или не загрузилось.</div>`;
     return;
   }
-  const sorted = [...data.days].sort((a, b) => WEEKDAY_ORDER.indexOf(a.weekday) - WEEKDAY_ORDER.indexOf(b.weekday));
+  
+  let sorted = [...data.days].sort((a, b) => WEEKDAY_ORDER.indexOf(a.weekday) - WEEKDAY_ORDER.indexOf(b.weekday));
+
+  // Если выбрана конкретная дата — оставляем ТОЛЬКО ОДИН ДЕНЬ
+  if (singleDate) {
+    sorted = sorted.filter(day => day.date === singleDate);
+  }
+
+  if (sorted.length === 0) {
+    content.innerHTML = `<div class="status">На выбранную дату занятий нет.</div>`;
+    return;
+  }
+
   content.innerHTML = `<div class="days-grid">${sorted.map(renderDay).join("")}</div>`;
 }
 
@@ -924,8 +1016,7 @@ function renderEmptyWeek(monday) {
   content.innerHTML = `
     <div class="status">
       <div style="font-size:2rem;margin-bottom:12px;">📅</div>
-      На неделю <b>${escapeHtml(formatWeekRange(monday))}</b><br>
-      расписание пока не опубликовано.
+      На неделю <b>${escapeHtml(formatWeekRange(monday))}</b><br> расписание пока не опубликовано.
       <br><br>
       <button class="today-btn" style="margin:0;" onclick="goToday()">Вернуться к текущей неделе</button>
     </div>`;
@@ -945,23 +1036,16 @@ async function loadWeek() {
     originalData = data;
     render(data);
   } catch (err) {
-    if (!isCurrent) {
-      renderEmptyWeek(currentMonday);
-    } else {
-      content.innerHTML = `
-        <div class="status">
-          Не удалось загрузить расписание 😕<br>
-          <small>${escapeHtml(err.message)}</small>
-        </div>`;
+    if (!isCurrent) { renderEmptyWeek(currentMonday); } 
+    else {
+      content.innerHTML = `<div class="status">Не удалось загрузить расписание 😕<br><small>${escapeHtml(err.message)}</small></div>`;
     }
   }
 }
 
 function refreshNowHighlight() {
-  const todayCard = document.querySelector('.day-card.today');
-  if (!todayCard) return;
   const now = new Date();
-  todayCard.querySelectorAll('.lesson-row').forEach(el => {
+  document.querySelectorAll('.lesson-row').forEach(el => {
     const start = el.dataset.start;
     const end = el.dataset.end;
     if (!start || !end) return;
@@ -984,6 +1068,79 @@ function refreshNowHighlight() {
   });
 }
 
+// ── ЛОГИКА РУЛЕТКИ ДЛЯ ВЫБОРА ДАТЫ ──
+let pickerDay = null, pickerMonth = null, pickerYear = null;
+
+function openDatePicker() {
+  document.getElementById('dateModal').classList.add('active');
+  
+  const today = new Date();
+  if (!pickerDay) pickerDay = today.getDate();
+  if (pickerMonth === null) pickerMonth = today.getMonth();
+  if (!pickerYear) pickerYear = today.getFullYear();
+
+  renderWheel('wheelDay', Array.from({length: 31}, (_, i) => i + 1), pickerDay, (val) => { pickerDay = val; });
+  renderWheel('wheelMonth', MONTHS, pickerMonth, (val) => { pickerMonth = val; });
+  renderWheel('wheelYear', Array.from({length: 20}, (_, i) => 2020 + i), pickerYear, (val) => { pickerYear = val; });
+}
+
+function closeDatePicker(e) {
+  if (e && e.target !== e.currentTarget && e.type === 'click') return;
+  document.getElementById('dateModal').classList.remove('active');
+}
+
+function renderWheel(id, items, selected, onSelect) {
+  const container = document.getElementById(id);
+  container.innerHTML = '';
+  
+  items.forEach((item, index) => {
+    const div = document.createElement('div');
+    div.className = 'wheel-item' + (index === selected ? ' selected' : '');
+    div.textContent = item;
+    div.onclick = () => {
+      container.scrollTo({ top: index * 40, behavior: 'smooth' });
+    };
+    container.appendChild(div);
+  });
+
+  // Скролл на выбранный элемент
+  container.scrollTop = selected * 40;
+
+  // Обработка прокрутки (определение выбранного)
+  let scrollTimeout;
+  container.onscroll = () => {
+    clearTimeout(scrollTimeout);
+    scrollTimeout = setTimeout(() => {
+      const centerIndex = Math.round(container.scrollTop / 40);
+      if (items[centerIndex] !== undefined) {
+        // Снимаем выделение со всех
+        Array.from(container.children).forEach(c => c.classList.remove('selected'));
+        // Выделяем текущий
+        container.children[centerIndex].classList.add('selected');
+        onSelect(items[centerIndex]);
+      }
+    }, 100);
+  };
+}
+
+function applySelectedDate() {
+  // Формируем дату в формате DD.MM.YYYY
+  const d = String(pickerDay).padStart(2, '0');
+  const m = String(pickerMonth + 1).padStart(2, '0');
+  const y = pickerYear;
+  
+  singleDate = `${d}.${m}.${y}`;
+  
+  // Вычисляем понедельник той недели, чтобы загрузить правильный файл
+  const selected = new Date(y, pickerMonth, pickerDay);
+  currentMonday = getMonday(selected);
+  
+  closeDatePicker();
+  updateNavUI();
+  loadWeek();
+}
+
+// Старт
 applySettings();
 currentMonday = getMonday(new Date());
 updateNavUI();
