@@ -907,17 +907,31 @@ function renderLessonBlock(l) {
 
   const typeStr = l.type ? ` <span class="lesson-type">(${escapeHtml(l.type)})</span>` : "";
   
+  // Определяем группу (пол)
   let genderClass = "";
-  if (l.group === "Мальчики") genderClass = "is-boys is-single-gender";
-  else if (l.group === "Девочки") genderClass = "is-girls is-single-gender";
+  let groupStr = "";
   
-  if (!genderClass) {
+  if (l.group === "Мальчики" || l.group === "мальчики") {
+    genderClass = "is-boys is-single-gender";
+    groupStr = `<span class="group-label">Мальчики</span>`;
+  } else if (l.group === "Девочки" || l.group === "девочки") {
+    genderClass = "is-girls is-single-gender";
+    groupStr = `<span class="group-label">Девочки</span>`;
+  } else {
+    // Если поля group нет, но в предмете есть скобки (старый формат)
     const subj = (l.subject || "").toLowerCase();
-    if (subj.includes("девочки")) genderClass = "is-girls";
-    if (subj.includes("мальчики")) genderClass = "is-boys";
+    if (subj.includes("девочки")) {
+      genderClass = "is-girls";
+      groupStr = `<span class="group-label">Девочки</span>`;
+    } else if (subj.includes("мальчики")) {
+      genderClass = "is-boys";
+      groupStr = `<span class="group-label">Мальчики</span>`;
+    } else if (l.group) {
+      // Если группа есть, но она называется иначе (например, "1 группа")
+      groupStr = `<span class="group-label">${escapeHtml(l.group)}</span>`;
+    }
   }
 
-  const groupStr = l.group ? `<span class="group-label">${escapeHtml(l.group)}</span>` : "";
   const iconHtml = renderSubjectIcon(originalSubject);
 
   return `
@@ -971,6 +985,7 @@ function renderDay(day) {
     const nowBadge = isNow ? `<span class="now-badge">СЕЙЧАС</span>` : "";
 
     if (row.lessons.length > 1) {
+      // Если в одно время несколько уроков, собираем их через join
       const blocks = row.lessons.map(l => renderLessonBlock(l)).join("");
       infoHtml = `<div class="split-join"><div class="join-brace">}</div><div class="join-items">${blocks}</div></div>`;
       if (isNow) infoHtml = infoHtml.replace('</div>', nowBadge + '</div>');
