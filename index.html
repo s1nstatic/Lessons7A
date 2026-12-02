@@ -201,6 +201,7 @@
 
   .group-label { font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 2px; font-weight: 600; }
   
+  /* УПРОЩЁННЫЙ ВИД (ЦВЕТА) */
   body.simple-gender-view .lesson-block.is-boys .lesson-subject { color: var(--boys); font-weight: 700; }
   body.simple-gender-view .lesson-block.is-boys .lesson-room { color: var(--boys); font-weight: 600; }
   body.simple-gender-view .lesson-block.is-boys .group-label { color: var(--boys); }
@@ -209,7 +210,10 @@
   body.simple-gender-view .lesson-block.is-girls .lesson-room { color: var(--girls); font-weight: 600; }
   body.simple-gender-view .lesson-block.is-girls .group-label { color: var(--girls); }
   
+  /* СКРЫВАЕМ НАДПИСЬ МАЛЬЧИКИ/ДЕВОЧКИ В УПРОЩЁННОМ ВИДЕ */
   body.simple-gender-view .lesson-block.is-single-gender .group-label { display: none; }
+  
+  /* ЦВЕТНЫЕ ПОДЛОЖКИ ДЛЯ ПОЛОВ */
   body.simple-gender-view .lesson-block.is-boys { background: var(--boys-bg); border-radius: 6px; padding: 6px; margin: -2px 0; }
   body.simple-gender-view .lesson-block.is-girls { background: var(--girls-bg); border-radius: 6px; padding: 6px; margin: -2px 0; }
   body.simple-gender-view .split-join .join-items .lesson-block.is-boys { margin: 0; }
@@ -401,7 +405,6 @@
   }
   .btn-secondary:hover { background: var(--bg); color: var(--text); }
 
-  /* Стили для кнопки подписки */
   #notifyBtn {
     background: var(--accent);
     color: white;
@@ -530,7 +533,6 @@
         </label>
       </div>
 
-      <!-- Кнопка уведомлений -->
       <div class="setting-item">
         <div class="setting-label">
           Уведомления об изменениях
@@ -891,7 +893,7 @@ function subjectIconError(img) {
   }
 }
 
-function renderLessonBlock(l, isNow) {
+function renderLessonBlock(l) {
   const originalSubject = (l.subject || "").trim();
   let cleanSubj = originalSubject.replace(/\s*\((мальчики|девочки)\)/gi, '').trim();
   
@@ -969,11 +971,11 @@ function renderDay(day) {
     const nowBadge = isNow ? `<span class="now-badge">СЕЙЧАС</span>` : "";
 
     if (row.lessons.length > 1) {
-      const blocks = row.lessons.map(l => renderLessonBlock(l, isNow)).join("");
+      const blocks = row.lessons.map(l => renderLessonBlock(l)).join("");
       infoHtml = `<div class="split-join"><div class="join-brace">}</div><div class="join-items">${blocks}</div></div>`;
       if (isNow) infoHtml = infoHtml.replace('</div>', nowBadge + '</div>');
     } else {
-      infoHtml = renderLessonBlock(row.lessons[0], isNow);
+      infoHtml = renderLessonBlock(row.lessons[0]);
       if (isNow) infoHtml = infoHtml.replace('</div>', nowBadge + '</div>');
     }
 
