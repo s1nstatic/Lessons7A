@@ -88,14 +88,12 @@
   }
   .week-date-trigger:hover { background: #f1f5f9; color: var(--accent); }
 
-  /* Кнопка "Вернуться на текущую неделю" */
   .back-today-btn {
     background: var(--today); color: white; border: none; padding: 6px 14px;
     border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
     margin-left: 12px; transition: background 0.2s; display: none;
   }
   .back-today-btn:hover { background: #d97706; }
-  body.not-today .back-today-btn { display: block; }
 
   .days-grid {
     display: grid;
@@ -107,7 +105,9 @@
   .day-card {
     background: var(--card); border: 1px solid var(--border); border-radius: 8px;
     box-shadow: 0 1px 4px rgba(0,0,0,0.04); overflow: hidden; height: fit-content;
+    transition: border-color 0.3s, box-shadow 0.3s;
   }
+  /* Оранжевая обводка для сегодняшнего дня */
   .day-card.today {
     border-color: var(--today);
     box-shadow: 0 0 0 1px var(--today), 0 4px 12px rgba(245,158,11,0.1);
@@ -117,7 +117,8 @@
     text-align: center; padding: 16px 12px; border-bottom: 1px solid var(--border);
     background: #fafbfc; transition: padding 0.2s;
   }
-  .day-title { font-size: 1.1rem; font-weight: 600; color: var(--accent); transition: font-size 0.2s; }
+  .day-title { font-size: 1.1rem; font-weight: 600; color: var(--accent); transition: font-size 0.2s, color 0.2s; }
+  /* Оранжевый заголовок для сегодняшнего дня */
   .day-title.today { color: var(--today); }
 
   .lesson-count-badge {
@@ -449,7 +450,6 @@
         <span id="weekRange">—</span>
       </div>
 
-      <!-- Кнопка возврата на текущую неделю -->
       <button class="back-today-btn" id="backTodayBtn" onclick="goToday()">Вернуться на текущую неделю</button>
     </div>
 
@@ -569,7 +569,7 @@ const MONTHS_GEN = ["января","февраля","марта","апреля",
 
 let currentMonday = null;
 let originalData = null;
-let singleDate = null; // Выбранная конкретная дата (если смотрим один день)
+let singleDate = null; 
 
 const SETTINGS_KEY = "app_settings";
 
@@ -784,17 +784,13 @@ function updateNavUI() {
   const backBtn = document.getElementById('backTodayBtn');
   
   if (singleDate) {
-    const d = new Date(singleDate.split('.').reverse().join('-')); // DD.MM.YYYY -> YYYY-MM-DD
+    const d = new Date(singleDate.split('.').reverse().join('-'));
     document.getElementById('weekRange').textContent = `${d.getDate()} ${MONTHS_GEN[d.getMonth()]} ${d.getFullYear()} г.`;
     backBtn.style.display = 'block';
   } else {
     document.getElementById('weekRange').textContent = formatWeekRange(currentMonday);
-    // Показываем кнопку, если это не текущая неделя
-    if (!isCurrentWeek()) {
-      backBtn.style.display = 'block';
-    } else {
-      backBtn.style.display = 'none';
-    }
+    if (!isCurrentWeek()) { backBtn.style.display = 'block'; } 
+    else { backBtn.style.display = 'none'; }
   }
 }
 
@@ -818,7 +814,6 @@ function goToday() {
 function isLessonNow(lesson) {
   if (!lesson.time_start || !lesson.time_end) return false;
   
-  // Если выбран один день — он должен быть сегодняшним
   if (singleDate) {
     const todayStr = getTodayStr();
     if (singleDate !== todayStr) return false;
@@ -918,11 +913,15 @@ function renderDay(day) {
   }
   const lessonCount = uniqueSlots.size;
 
+  // Проверяем, является ли этот день сегодняшним (по реальной дате, а не по полю is_today)
+  const todayStr = getTodayStr();
+  const isToday = (day.date === todayStr);
+
   if (!day.lessons || !day.lessons.length) {
     return `
-      <div class="day-card ${day.is_today ? 'today' : ''}">
+      <div class="day-card ${isToday ? 'today' : ''}">
         <div class="day-header">
-          <div class="day-title ${day.is_today ? 'today' : ''}">${escapeHtml(day.weekday)} - ${escapeHtml(day.date)}</div>
+          <div class="day-title ${isToday ? 'today' : ''}">${escapeHtml(day.weekday)} - ${escapeHtml(day.date)}</div>
           <div class="lesson-count-badge">УРОКОВ: 0</div>
         </div>
         <div style="padding:20px;text-align:center;color:var(--text-muted);font-size:0.9rem;">Нет занятий</div>
@@ -964,9 +963,9 @@ function renderDay(day) {
   });
 
   return `
-    <div class="day-card ${day.is_today ? 'today' : ''}" data-date="${escapeHtml(day.date || "")}">
+    <div class="day-card ${isToday ? 'today' : ''}" data-date="${escapeHtml(day.date || "")}">
       <div class="day-header">
-        <div class="day-title ${day.is_today ? 'today' : ''}">${escapeHtml(day.weekday)} - ${escapeHtml(day.date)}</div>
+        <div class="day-title ${isToday ? 'today' : ''}">${escapeHtml(day.weekday)} - ${escapeHtml(day.date)}</div>
         <div class="lesson-count-badge">УРОКОВ: ${lessonCount}</div>
       </div>
       <table><thead><tr><th class="time-col">#</th><th>Занятия</th></tr></thead><tbody>${rowsHtml}</tbody></table>
@@ -983,7 +982,6 @@ function render(data) {
   let sorted = [...data.days].sort((a, b) => WEEKDAY_ORDER.indexOf(a.weekday) - WEEKDAY_ORDER.indexOf(b.weekday));
 
   if (singleDate) {
-    // Если выбрана конкретная дата — оставляем ТОЛЬКО её
     sorted = sorted.filter(day => day.date === singleDate);
   }
 
@@ -1052,7 +1050,7 @@ function refreshNowHighlight() {
   });
 }
 
-// ── ЛОГИКА РУЛЕТКИ ДЛЯ ВЫБОРА ДАТЫ ──
+// ── РУЛЕТКА ──
 let pickerDay = null, pickerMonth = null, pickerYear = null;
 
 function openDatePicker() {
@@ -1087,12 +1085,8 @@ function renderWheel(id, items, selected, onSelect) {
     container.appendChild(div);
   });
 
-  // Устанавливаем прокрутку на выбранный элемент (с небольшой задержкой для отрисовки)
-  setTimeout(() => {
-    container.scrollTop = selected * 40;
-  }, 10);
+  setTimeout(() => { container.scrollTop = selected * 40; }, 10);
 
-  // Обработка прокрутки (определение выбранного)
   let scrollTimeout;
   container.onscroll = () => {
     clearTimeout(scrollTimeout);
@@ -1113,8 +1107,6 @@ function applySelectedDate() {
   const y = pickerYear;
   
   singleDate = `${d}.${m}.${y}`;
-  
-  // Вычисляем понедельник той недели, чтобы загрузить правильный файл (если это другая неделя)
   const selected = new Date(y, pickerMonth, pickerDay);
   currentMonday = getMonday(selected);
   
