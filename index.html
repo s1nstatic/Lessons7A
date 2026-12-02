@@ -200,24 +200,6 @@
   .lesson-room { font-size: 0.8rem; color: var(--text-muted); transition: color 0.2s; }
 
   .group-label { font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 2px; font-weight: 600; }
-  
-  /* ── УПРОЩЁННЫЙ ВИД ── */
-  /* Скрываем надписи Мальчики/Девочки */
-  body.simple-gender-view .group-label { display: none; }
-  
-  /* Красим мальчиков в синий */
-  body.simple-gender-view .lesson-block.is-boys { background: var(--boys-bg) !important; border-radius: 6px; padding: 6px; margin: -2px 0; }
-  body.simple-gender-view .lesson-block.is-boys .lesson-subject,
-  body.simple-gender-view .lesson-block.is-boys .lesson-room { color: var(--boys) !important; font-weight: 600; }
-
-  /* Красим девочек в розовый */
-  body.simple-gender-view .lesson-block.is-girls { background: var(--girls-bg) !important; border-radius: 6px; padding: 6px; margin: -2px 0; }
-  body.simple-gender-view .lesson-block.is-girls .lesson-subject,
-  body.simple-gender-view .lesson-block.is-girls .lesson-room { color: var(--girls) !important; font-weight: 600; }
-
-  /* Убираем двойные отступы для блоков внутри скобки */
-  body.simple-gender-view .split-join .join-items .lesson-block.is-boys { margin: 0; }
-  body.simple-gender-view .split-join .join-items .lesson-block.is-girls { margin: 0; }
 
   /* Эффект наведения на текущий урок */
   .lesson-row.is-now { background: #fef2f2; position: relative; }
@@ -916,31 +898,41 @@ function renderLessonBlock(l) {
   const g = (l.group || "").toLowerCase().trim();
   const s = (l.subject || "").toLowerCase();
 
-  if (g.includes("мальч") || g === "м" || g === "мал") {
+  if (g.includes("мальч") || g === "м" || g === "мал" || (!g && s.includes("мальчик"))) {
     isBoys = true;
     groupName = "Мальчики";
-  } else if (g.includes("девоч") || g === "д" || g === "дев") {
+  } else if (g.includes("девоч") || g === "д" || g === "дев" || (!g && s.includes("девочк"))) {
     isGirls = true;
     groupName = "Девочки";
-  } else if (!g) {
-    if (s.includes("мальчик")) { isBoys = true; groupName = "Мальчики"; }
-    else if (s.includes("девочк")) { isGirls = true; groupName = "Девочки"; }
   }
 
-  let genderClass = "";
-  if (isBoys) genderClass = "is-boys";
-  if (isGirls) genderClass = "is-girls";
+  const settings = getSettings();
+  let inlineStyle = "";
+  let labelStyle = "";
+  let textStyle = "";
+  
+  if (settings.simpleGenderView) {
+    if (isBoys) {
+      inlineStyle = "background-color: var(--boys-bg); border-radius: 6px; padding: 6px; margin: -2px 0;";
+      labelStyle = "display: none;";
+      textStyle = "color: var(--boys); font-weight: 600;";
+    } else if (isGirls) {
+      inlineStyle = "background-color: var(--girls-bg); border-radius: 6px; padding: 6px; margin: -2px 0;";
+      labelStyle = "display: none;";
+      textStyle = "color: var(--girls); font-weight: 600;";
+    }
+  }
 
   const iconHtml = renderSubjectIcon(originalSubject);
 
   return `
-    <div class="lesson-block ${genderClass}">
-      ${groupName ? `<span class="group-label">${escapeHtml(groupName)}</span>` : ""}
-      <div class="lesson-subject">
+    <div class="lesson-block ${isBoys ? 'is-boys' : ''} ${isGirls ? 'is-girls' : ''}" style="${inlineStyle}">
+      ${groupName ? `<span class="group-label" style="${labelStyle}">${escapeHtml(groupName)}</span>` : ""}
+      <div class="lesson-subject" style="${textStyle}">
         <span class="subject-line">${iconHtml}<span>${subjHtml}${typeStr}</span></span>
       </div>
-      <div class="lesson-teacher">${teachHtml}</div>
-      <div class="lesson-room">${escapeHtml(l.room || "")}</div>
+      <div class="lesson-teacher" style="${textStyle}">${teachHtml}</div>
+      <div class="lesson-room" style="${textStyle}">${escapeHtml(l.room || "")}</div>
     </div>`;
 }
 
@@ -1087,7 +1079,6 @@ function refreshNowHighlight() {
   });
 }
 
-// ── РУЛЕТКА ──
 let pickerDay = null, pickerMonth = null, pickerYear = null;
 
 function openDatePicker() {
@@ -1152,7 +1143,6 @@ function applySelectedDate() {
   loadWeek();
 }
 
-// ── OneSignal Push Notifications ──
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 OneSignalDeferred.push(async function(OneSignal) {
   await OneSignal.init({
@@ -1191,7 +1181,6 @@ async function togglePushNotifications() {
   }
 }
 
-// Старт
 applySettings();
 currentMonday = getMonday(new Date());
 updateNavUI();
