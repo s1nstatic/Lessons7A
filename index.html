@@ -201,24 +201,25 @@
 
   .group-label { font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 2px; font-weight: 600; }
   
-  /* УПРОЩЁННЫЙ ВИД (ЦВЕТА) */
-  body.simple-gender-view .lesson-block.is-boys .lesson-subject { color: var(--boys); font-weight: 700; }
-  body.simple-gender-view .lesson-block.is-boys .lesson-room { color: var(--boys); font-weight: 600; }
-  body.simple-gender-view .lesson-block.is-boys .group-label { color: var(--boys); }
-
-  body.simple-gender-view .lesson-block.is-girls .lesson-subject { color: var(--girls); font-weight: 700; }
-  body.simple-gender-view .lesson-block.is-girls .lesson-room { color: var(--girls); font-weight: 600; }
-  body.simple-gender-view .lesson-block.is-girls .group-label { color: var(--girls); }
+  /* ── УПРОЩЁННЫЙ ВИД ── */
+  /* Скрываем надписи Мальчики/Девочки */
+  body.simple-gender-view .group-label { display: none; }
   
-  /* СКРЫВАЕМ НАДПИСЬ МАЛЬЧИКИ/ДЕВОЧКИ В УПРОЩЁННОМ ВИДЕ */
-  body.simple-gender-view .lesson-block.is-single-gender .group-label { display: none; }
-  
-  /* ЦВЕТНЫЕ ПОДЛОЖКИ ДЛЯ ПОЛОВ */
+  /* Красим мальчиков в синий */
   body.simple-gender-view .lesson-block.is-boys { background: var(--boys-bg); border-radius: 6px; padding: 6px; margin: -2px 0; }
+  body.simple-gender-view .lesson-block.is-boys .lesson-subject,
+  body.simple-gender-view .lesson-block.is-boys .lesson-room { color: var(--boys); font-weight: 600; }
+
+  /* Красим девочек в розовый */
   body.simple-gender-view .lesson-block.is-girls { background: var(--girls-bg); border-radius: 6px; padding: 6px; margin: -2px 0; }
+  body.simple-gender-view .lesson-block.is-girls .lesson-subject,
+  body.simple-gender-view .lesson-block.is-girls .lesson-room { color: var(--girls); font-weight: 600; }
+
+  /* Убираем двойные отступы для блоков внутри скобки */
   body.simple-gender-view .split-join .join-items .lesson-block.is-boys { margin: 0; }
   body.simple-gender-view .split-join .join-items .lesson-block.is-girls { margin: 0; }
 
+  /* Эффект наведения на текущий урок */
   .lesson-row.is-now { background: #fef2f2; position: relative; }
   .lesson-row.is-now::before {
     content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--now);
@@ -907,36 +908,31 @@ function renderLessonBlock(l) {
 
   const typeStr = l.type ? ` <span class="lesson-type">(${escapeHtml(l.type)})</span>` : "";
   
-  // Определяем группу (пол)
-  let genderClass = "";
-  let groupStr = "";
-  
-  if (l.group === "Мальчики" || l.group === "мальчики") {
-    genderClass = "is-boys is-single-gender";
-    groupStr = `<span class="group-label">Мальчики</span>`;
-  } else if (l.group === "Девочки" || l.group === "девочки") {
-    genderClass = "is-girls is-single-gender";
-    groupStr = `<span class="group-label">Девочки</span>`;
+  // Определяем пол
+  let isBoys = false;
+  let isGirls = false;
+  let groupName = "";
+
+  if (l.group) {
+    const g = l.group.toLowerCase();
+    if (g.includes("мальчик")) { isBoys = true; groupName = "Мальчики"; }
+    else if (g.includes("девочк")) { isGirls = true; groupName = "Девочки"; }
+    else { groupName = l.group; }
   } else {
-    // Если поля group нет, но в предмете есть скобки (старый формат)
     const subj = (l.subject || "").toLowerCase();
-    if (subj.includes("девочки")) {
-      genderClass = "is-girls";
-      groupStr = `<span class="group-label">Девочки</span>`;
-    } else if (subj.includes("мальчики")) {
-      genderClass = "is-boys";
-      groupStr = `<span class="group-label">Мальчики</span>`;
-    } else if (l.group) {
-      // Если группа есть, но она называется иначе (например, "1 группа")
-      groupStr = `<span class="group-label">${escapeHtml(l.group)}</span>`;
-    }
+    if (subj.includes("мальчик")) { isBoys = true; groupName = "Мальчики"; }
+    else if (subj.includes("девочк")) { isGirls = true; groupName = "Девочки"; }
   }
+
+  let genderClass = "";
+  if (isBoys) genderClass = "is-boys";
+  if (isGirls) genderClass = "is-girls";
 
   const iconHtml = renderSubjectIcon(originalSubject);
 
   return `
     <div class="lesson-block ${genderClass}">
-      ${groupStr}
+      ${groupName ? `<span class="group-label">${escapeHtml(groupName)}</span>` : ""}
       <div class="lesson-subject">
         <span class="subject-line">${iconHtml}<span>${subjHtml}${typeStr}</span></span>
       </div>
