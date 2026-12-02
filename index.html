@@ -107,7 +107,6 @@
     box-shadow: 0 1px 4px rgba(0,0,0,0.04); overflow: hidden; height: fit-content;
     transition: border-color 0.3s, box-shadow 0.3s;
   }
-  /* Оранжевая обводка для сегодняшнего дня */
   .day-card.today {
     border-color: var(--today);
     box-shadow: 0 0 0 1px var(--today), 0 4px 12px rgba(245,158,11,0.1);
@@ -118,7 +117,6 @@
     background: #fafbfc; transition: padding 0.2s;
   }
   .day-title { font-size: 1.1rem; font-weight: 600; color: var(--accent); transition: font-size 0.2s, color 0.2s; }
-  /* Оранжевый заголовок для сегодняшнего дня */
   .day-title.today { color: var(--today); }
 
   .lesson-count-badge {
@@ -403,6 +401,21 @@
   }
   .btn-secondary:hover { background: var(--bg); color: var(--text); }
 
+  /* Стили для кнопки подписки */
+  #notifyBtn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: 0;
+    transition: background 0.2s;
+  }
+  #notifyBtn:hover { background: #2563eb; }
+
   @media (max-width: 600px) {
     body { padding: 12px 8px 40px; }
     .top-bar { flex-direction: column; align-items: flex-start; }
@@ -516,6 +529,15 @@
           <span class="slider"></span>
         </label>
       </div>
+
+      <!-- Кнопка уведомлений -->
+      <div class="setting-item">
+        <div class="setting-label">
+          Уведомления об изменениях
+          <span class="setting-desc">Получать пуш, когда расписание обновится</span>
+        </div>
+        <button id="notifyBtn" onclick="togglePushNotifications()">Включить</button>
+      </div>
     </div>
 
     <div class="tab-content" id="tab-custom">
@@ -599,6 +621,7 @@ function openSettings() {
   document.getElementById('lessonCountToggle').checked = settings.showLessonCount;
   document.getElementById('subjectIconsToggle').checked = !!settings.showSubjectIcons;
   renderCustomLists();
+  updateNotificationButton();
 }
 
 function closeSettings(e) {
@@ -913,7 +936,6 @@ function renderDay(day) {
   }
   const lessonCount = uniqueSlots.size;
 
-  // Проверяем, является ли этот день сегодняшним (по реальной дате, а не по полю is_today)
   const todayStr = getTodayStr();
   const isToday = (day.date === todayStr);
 
@@ -1115,6 +1137,45 @@ function applySelectedDate() {
   loadWeek();
 }
 
+// ── OneSignal Push Notifications ──
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async function(OneSignal) {
+  await OneSignal.init({
+    appId: "a74f210b-54f8-4a4d-a385-fd75c8d9aff2",
+    allowLocalhostAsSecureOrigin: true,
+    notifyButton: { enable: false }
+  });
+  updateNotificationButton();
+});
+
+async function updateNotificationButton() {
+  const OneSignal = window.OneSignal;
+  if (!OneSignal) return;
+  const btn = document.getElementById('notifyBtn');
+  if (!btn) return;
+  
+  OneSignal.User.PushSubscription.addEventListener("change", (event) => {
+      btn.textContent = event.current.optedIn ? 'Выключить' : 'Включить';
+  });
+  
+  const optedIn = OneSignal.User.PushSubscription.optedIn;
+  btn.textContent = optedIn ? 'Выключить' : 'Включить';
+}
+
+async function togglePushNotifications() {
+  const OneSignal = window.OneSignal;
+  if (!OneSignal) {
+    alert('Подождите, уведомления загружаются...');
+    return;
+  }
+  const optedIn = OneSignal.User.PushSubscription.optedIn;
+  if (optedIn) {
+    await OneSignal.User.PushSubscription.optOut();
+  } else {
+    await OneSignal.User.PushSubscription.optIn();
+  }
+}
+
 // Старт
 applySettings();
 currentMonday = getMonday(new Date());
@@ -1124,5 +1185,6 @@ loadWeek();
 setInterval(loadWeek, 5 * 60 * 1000);
 setInterval(refreshNowHighlight, 30 * 1000);
 </script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </body>
 </html>
