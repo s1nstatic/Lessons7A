@@ -2,7 +2,7 @@
   "class": "7А",
   "source": "https://site.mstimetables.ru/01a0421b9ae17fa8a2aebe7e7382ee27/groups/64",
   "week_start": "2026-12-14",
-  "updated": "2026-12-02T08:48:10.175271Z",
+  "updated": "2026-12-03T11:11:33.035255Z",
   "days": [
     {
       "weekday": "Понедельник",
@@ -120,7 +120,7 @@
           "time_end": "13:15",
           "subject": "Труд (девочки)",
           "type": "",
-          "group": "",
+          "group": "Девочки",
           "teacher": "Вяткина Ольга Юрьевна",
           "room": "111"
         },
@@ -147,7 +147,7 @@
     {
       "weekday": "Среда",
       "date": "02.12.2026",
-      "is_today": true,
+      "is_today": false,
       "lessons": [
         {
           "time_start": "10:45",
@@ -199,7 +199,7 @@
     {
       "weekday": "Четверг",
       "date": "03.12.2026",
-      "is_today": false,
+      "is_today": true,
       "lessons": [
         {
           "time_start": "08:10",
@@ -278,7 +278,7 @@
           "time_end": "14:05",
           "subject": "Труд (девочки)",
           "type": "",
-          "group": "",
+          "group": "Девочки",
           "teacher": "Вяткина Ольга Юрьевна",
           "room": "111"
         }

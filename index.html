@@ -871,47 +871,53 @@ function subjectIconError(img) {
   }
 }
 
-// ── ФУНКЦИЯ ВЫЧИСЛЕНИЯ ПОЛА (ЖЕСТКИЕ ПРАВИЛА) ──
+// ── ФУНКЦИЯ ВЫЧИСЛЕНИЯ ПОЛА ──
 function determineGender(lesson, rowLessons) {
   const g = (lesson.group || "").toLowerCase().trim();
   const s = (lesson.subject || "").toLowerCase();
 
-  // 1. Если в поле group явно указано
+  // 1. Явное указание в group
   if (g.includes("мальч")) return "boys";
   if (g.includes("девоч")) return "girls";
 
-  // 2. Если в названии предмета есть скобки
+  // 2. Явное указание в названии предмета
   if (s.includes("мальчик")) return "boys";
   if (s.includes("девочк")) return "girls";
 
-  // 3. Если это парный урок (в строке есть другой урок)
+  // 3. Парный урок: ищем признаки пола у соседей
   if (rowLessons.length > 1) {
-    // Ищем признаки пола у соседей
-    const hasGirls = rowLessons.some(l => 
-      (l.group || "").toLowerCase().includes("девоч") || 
+    const hasGirls = rowLessons.some(l =>
+      (l.group || "").toLowerCase().includes("девоч") ||
       (l.subject || "").toLowerCase().includes("девочк")
     );
-    const hasBoys = rowLessons.some(l => 
-      (l.group || "").toLowerCase().includes("мальч") || 
+    const hasBoys = rowLessons.some(l =>
+      (l.group || "").toLowerCase().includes("мальч") ||
       (l.subject || "").toLowerCase().includes("мальчик")
     );
 
-    // Если у соседа явно указаны девочки, а тут пусто — значит это мальчики
     if (hasGirls && !hasBoys) {
-      const isGirl = (lesson.group || "").toLowerCase().includes("девоч") || (lesson.subject || "").toLowerCase().includes("девочк");
+      const isGirl = g.includes("девоч") || s.includes("девочк");
       if (!isGirl) return "boys";
     }
-    // И наоборот
     if (hasBoys && !hasGirls) {
-      const isBoy = (lesson.group || "").toLowerCase().includes("мальч") || (lesson.subject || "").toLowerCase().includes("мальчик");
+      const isBoy = g.includes("мальч") || s.includes("мальчик");
       if (!isBoy) return "girls";
     }
-  }
 
-  // 4. Жесткие правила для одиночных уроков (если в JSON нет поля group)
-  // Если предмет "Информатика" и время "08:55" (или день Четверг), и в это время есть девочки...
-  // Но проще: если это предмет, который всегда у мальчиков (например, Информатика в определенный день)
-  // Мы не можем знать наверняка, поэтому оставляем пустым.
+    // 4. Ровно два урока, ни у одного нет явного пола,
+    // но один из предметов — «гендерный» (Труд (девочки) и т.п.)
+    if (rowLessons.length === 2 && !hasGirls && !hasBoys) {
+      for (const l of rowLessons) {
+        const ls = (l.subject || "").toLowerCase();
+        if (ls.includes("девочк")) {
+          return l === lesson ? "girls" : "boys";
+        }
+        if (ls.includes("мальчик")) {
+          return l === lesson ? "boys" : "girls";
+        }
+      }
+    }
+  }
 
   return null;
 }
@@ -947,16 +953,18 @@ function renderLessonBlock(l, forceGender) {
   let labelStyle = "";
   let textColor = "";
 
-  if (settings.simpleGenderView) {
-    if (isBoys) {
+  if (isBoys) {
+    if (settings.simpleGenderView) {
       inlineStyle = "background-color: #eff6ff; border-radius: 6px; padding: 6px; margin: -2px 0;";
       labelStyle = "display: none;";
-      textColor = "#3b82f6";
-    } else if (isGirls) {
+    }
+    textColor = "#3b82f6";
+  } else if (isGirls) {
+    if (settings.simpleGenderView) {
       inlineStyle = "background-color: #fdf2f8; border-radius: 6px; padding: 6px; margin: -2px 0;";
       labelStyle = "display: none;";
-      textColor = "#ec4899";
     }
+    textColor = "#ec4899";
   }
 
   const textStyle = textColor ? `style="color: ${textColor}; font-weight: bold;"` : "";
@@ -1009,9 +1017,9 @@ function renderDay(day) {
   rows.forEach((row) => {
     const isNow = isToday && row.lessons.some(isLessonNow);
     const nowClass = isNow ? "is-now" : "";
+    const nowBadge = isNow ? `<span class="now-badge">СЕЙЧАС</span>` : "";
 
     let infoHtml = "";
-    const nowBadge = isNow ? `<span class="now-badge">СЕЙЧАС</span>` : "";
 
     if (row.lessons.length > 1) {
       const blocks = row.lessons.map(l => {
@@ -1022,7 +1030,6 @@ function renderDay(day) {
       infoHtml = `<div class="split-join"><div class="join-brace">}</div><div class="join-items">${blocks}</div></div>`;
       if (isNow) infoHtml = infoHtml.replace('</div>', nowBadge + '</div>');
     } else {
-      // Для одиночных уроков применяем жесткие правила (если это Информатика у мальчиков в четверг и т.д.)
       const g = determineGender(row.lessons[0], row.lessons);
       infoHtml = renderLessonBlock(row.lessons[0], g);
       if (isNow) infoHtml = infoHtml.replace('</div>', nowBadge + '</div>');
