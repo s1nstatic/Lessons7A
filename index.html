@@ -201,7 +201,7 @@
 
   .group-label { font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 2px; font-weight: 600; }
 
-  /* ── ОБВОДКА ДЛЯ ТЕКУЩЕГО УРОКА (БЕЗ СДВИГА) ── */
+  /* ── ОБВОДКА ДЛЯ ТЕКУЩЕГО УРОКА ── */
   .lesson-row.is-now { 
     background: #fef2f2; 
     outline: 2px solid var(--now);
@@ -209,10 +209,8 @@
     position: relative; 
     border-radius: 4px;
   }
-  
   .lesson-row.is-now .lesson-subject { color: var(--now) !important; font-weight: 700; }
   .lesson-row.is-now .time-cell { color: var(--now); font-weight: 700; }
-  
   .now-badge {
     display: inline-block; background: var(--now); color: white; font-size: 0.65rem; font-weight: 700;
     padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle; animation: nowBlink 1.5s infinite;
@@ -873,7 +871,7 @@ function subjectIconError(img) {
   }
 }
 
-function renderLessonBlock(l) {
+function renderLessonBlock(l, forceGender) {
   const originalSubject = (l.subject || "").trim();
   let cleanSubj = originalSubject.replace(/\s*\((мальчики|девочки)\)/gi, '').trim();
   
@@ -887,19 +885,29 @@ function renderLessonBlock(l) {
 
   const typeStr = l.type ? ` <span class="lesson-type">(${escapeHtml(l.type)})</span>` : "";
   
-  const g = (l.group || "").toLowerCase().trim();
-  const s = (l.subject || "").toLowerCase();
-  
   let isBoys = false;
   let isGirls = false;
   let groupName = "";
 
-  if (g.includes("мальч") || g === "м" || g === "мал" || (!g && s.includes("мальчик"))) {
+  // Если пришло принудительное определение (из renderDay)
+  if (forceGender === "boys") {
     isBoys = true;
     groupName = "Мальчики";
-  } else if (g.includes("девоч") || g === "д" || g === "дев" || (!g && s.includes("девочк"))) {
+  } else if (forceGender === "girls") {
     isGirls = true;
     groupName = "Девочки";
+  } else {
+    // Иначе смотрим на поле group
+    const g = (l.group || "").toLowerCase().trim();
+    const s = (l.subject || "").toLowerCase();
+    
+    if (g.includes("мальч") || g === "м" || g === "мал" || (!g && s.includes("мальчик"))) {
+      isBoys = true;
+      groupName = "Мальчики";
+    } else if (g.includes("девоч") || g === "д" || g === "дев" || (!g && s.includes("девочк"))) {
+      isGirls = true;
+      groupName = "Девочки";
+    }
   }
 
   const settings = getSettings();
@@ -967,19 +975,38 @@ function renderDay(day) {
 
   let rowsHtml = "";
   rows.forEach((row) => {
-    // Статус "СЕЙЧАС" только для сегодняшнего дня
     const isNow = isToday && row.lessons.some(isLessonNow);
     const nowClass = isNow ? "is-now" : "";
 
     let infoHtml = "";
     const nowBadge = isNow ? `<span class="now-badge">СЕЙЧАС</span>` : "";
 
+    // Если в этом временном слоте два урока (разделение по полу)
     if (row.lessons.length > 1) {
-      const blocks = row.lessons.map(l => renderLessonBlock(l)).join("");
+      // Проверяем, у кого явно указан пол
+      const hasGirls = row.lessons.some(l => (l.group || "").toLowerCase().includes("девоч") || (l.subject || "").toLowerCase().includes("девочк"));
+      const hasBoys = row.lessons.some(l => (l.group || "").toLowerCase().includes("мальч") || (l.subject || "").toLowerCase().includes("мальчик"));
+
+      let blocks = "";
+      row.lessons.forEach((l, idx) => {
+        let forceGender = null;
+        // Если есть только девочки и этот урок не девочки — значит, это мальчики
+        if (hasGirls && !hasBoys) {
+          const isGirl = (l.group || "").toLowerCase().includes("девоч") || (l.subject || "").toLowerCase().includes("девочк");
+          if (!isGirl) forceGender = "boys";
+        }
+        // Если есть только мальчики и этот урок не мальчики — значит, это девочки
+        if (hasBoys && !hasGirls) {
+          const isBoy = (l.group || "").toLowerCase().includes("мальч") || (l.subject || "").toLowerCase().includes("мальчик");
+          if (!isBoy) forceGender = "girls";
+        }
+        blocks += renderLessonBlock(l, forceGender);
+      });
+
       infoHtml = `<div class="split-join"><div class="join-brace">}</div><div class="join-items">${blocks}</div></div>`;
       if (isNow) infoHtml = infoHtml.replace('</div>', nowBadge + '</div>');
     } else {
-      infoHtml = renderLessonBlock(row.lessons[0]);
+      infoHtml = renderLessonBlock(row.lessons[0], null);
       if (isNow) infoHtml = infoHtml.replace('</div>', nowBadge + '</div>');
     }
 
