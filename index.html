@@ -147,7 +147,14 @@
   }
   .time-cell .dash { color: var(--border-dark); margin: 2px 0; }
 
-  .lesson-info { padding: 0; vertical-align: middle; }
+  .lesson-info { 
+    padding: 0 8px 0 0; /* Небольшой отступ справа для бейджа */
+    vertical-align: middle; 
+    position: relative; 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+  }
 
   .lesson-block {
     padding: 4px 0;
@@ -211,9 +218,21 @@
   }
   .lesson-row.is-now .lesson-subject { color: var(--now) !important; font-weight: 700; }
   .lesson-row.is-now .time-cell { color: var(--now); font-weight: 700; }
+  
+  /* ── БЕЙДЖ "СЕЙЧАС" ── */
   .now-badge {
-    display: inline-block; background: var(--now); color: white; font-size: 0.65rem; font-weight: 700;
-    padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle; animation: nowBlink 1.5s infinite;
+    display: inline-block; 
+    background: var(--now); 
+    color: white; 
+    font-family: inherit; /* Наследуем общий шрифт */
+    font-size: 0.65rem; 
+    font-weight: 700;
+    padding: 2px 6px; 
+    border-radius: 4px; 
+    white-space: nowrap;
+    animation: nowBlink 1.5s infinite;
+    flex-shrink: 0; /* Запрещаем сжиматься */
+    margin-left: 10px;
   }
   @keyframes nowBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
 
@@ -947,16 +966,13 @@ function renderLessonBlock(l, forceGender) {
   let labelStyle = "";
   let textColor = "";
 
-  // ЛОГИКА:
-  // Если включен "Упрощённый вид" -> закрашиваем фон, скрываем подпись
-  // Если выключен -> фон прозрачный, показываем подпись
   if (isBoys) {
     if (settings.simpleGenderView) {
       inlineStyle = "background-color: #eff6ff; border-radius: 6px; padding: 6px; margin: -2px 0;";
       labelStyle = "display: none;";
-      textColor = "#3b82f6"; // В упрощенном виде текст тоже цветной
+      textColor = "#3b82f6";
     } else {
-      labelStyle = "display: block;"; // Подпись видна, фон прозрачный
+      labelStyle = "display: block;";
     }
   } else if (isGirls) {
     if (settings.simpleGenderView) {
@@ -968,7 +984,6 @@ function renderLessonBlock(l, forceGender) {
     }
   }
 
-  // В обычном виде текст всегда обычный, без цветов
   const textStyle = textColor ? `style="color: ${textColor}; font-weight: bold;"` : "";
 
   const iconHtml = renderSubjectIcon(originalSubject);
@@ -1019,7 +1034,6 @@ function renderDay(day) {
   rows.forEach((row) => {
     const isNow = isToday && row.lessons.some(isLessonNow);
     const nowClass = isNow ? "is-now" : "";
-    const nowBadge = isNow ? `<span class="now-badge">СЕЙЧАС</span>` : "";
 
     let infoHtml = "";
 
@@ -1030,17 +1044,21 @@ function renderDay(day) {
       }).join("");
       
       infoHtml = `<div class="split-join"><div class="join-brace">}</div><div class="join-items">${blocks}</div></div>`;
-      if (isNow) infoHtml = infoHtml.replace('</div>', nowBadge + '</div>');
     } else {
       const g = determineGender(row.lessons[0], row.lessons);
       infoHtml = renderLessonBlock(row.lessons[0], g);
-      if (isNow) infoHtml = infoHtml.replace('</div>', nowBadge + '</div>');
     }
+
+    // Бейдж вынесен вправо, чтобы не ломать верстку
+    const nowBadgeHtml = isNow ? `<span class="now-badge" style="margin-left: auto;">СЕЙЧАС</span>` : "";
 
     rowsHtml += `
       <tr class="lesson-row ${nowClass}" data-start="${escapeHtml(row.time_start)}" data-end="${escapeHtml(row.time_end)}">
         <td class="time-cell"><div>${escapeHtml(row.time_start)}</div><div class="dash">—</div><div>${escapeHtml(row.time_end)}</div></td>
-        <td class="lesson-info">${infoHtml}</td>
+        <td class="lesson-info">
+          <div style="flex: 1;">${infoHtml}</div>
+          ${nowBadgeHtml}
+        </td>
       </tr>`;
   });
 
@@ -1121,14 +1139,20 @@ function refreshNowHighlight() {
     const s = new Date(now); s.setHours(sh, sm, 0, 0);
     const e = new Date(now); e.setHours(eh, em, 0, 0);
     const isNow = now >= s && now < e;
+    
     el.classList.toggle('is-now', isNow);
-    const subjectEl = el.querySelector('.lesson-subject');
-    const existing = el.querySelector('.now-badge');
-    if (isNow && !existing && subjectEl) {
+    
+    const infoTd = el.querySelector('.lesson-info');
+    if (!infoTd) return;
+    
+    const existing = infoTd.querySelector('.now-badge');
+    
+    if (isNow && !existing) {
       const b = document.createElement('span');
       b.className = 'now-badge';
       b.textContent = 'СЕЙЧАС';
-      subjectEl.appendChild(b);
+      b.style.marginLeft = 'auto';
+      infoTd.appendChild(b);
     } else if (!isNow && existing) {
       existing.remove();
     }
