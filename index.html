@@ -102,29 +102,11 @@
     align-items: start;
   }
 
-  /* ── КАРТОЧКА ДНЯ С ФОНОМ ── */
   .day-card {
     background: var(--card); border: 1px solid var(--border); border-radius: 8px;
     box-shadow: 0 1px 4px rgba(0,0,0,0.04); overflow: hidden; height: fit-content;
     transition: border-color 0.3s, box-shadow 0.3s;
-    position: relative;
   }
-  /* Слой с картинкой AAA (без прозрачности) */
-  .day-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background-image: url('AAA.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    opacity: 1; /* Теперь картинка полностью непрозрачная */
-    pointer-events: none; /* Чтобы не мешало кликать */
-    z-index: 0;
-  }
-  /* Контент карточки должен быть выше фона */
-  .day-card > * { position: relative; z-index: 1; }
-  
   .day-card.today {
     border-color: var(--today);
     box-shadow: 0 0 0 1px var(--today), 0 4px 12px rgba(245,158,11,0.1);
@@ -132,8 +114,7 @@
 
   .day-header {
     text-align: center; padding: 16px 12px; border-bottom: 1px solid var(--border);
-    background: rgba(250, 251, 252, 0.85); /* Полупрозрачный фон, чтобы фото не сильно мешало тексту */
-    transition: padding 0.2s;
+    background: #fafbfc; transition: padding 0.2s;
   }
   .day-title { font-size: 1.1rem; font-weight: 600; color: var(--accent); transition: font-size 0.2s, color 0.2s; }
   .day-title.today { color: var(--today); }
@@ -146,22 +127,19 @@
   body.pretty-lesson-count .day-title { font-size: 1rem; }
   body.pretty-lesson-count .lesson-count-badge { display: block; }
   
-  table { width: 100%; border-collapse: collapse; background: transparent; }
+  table { width: 100%; border-collapse: collapse; }
   th, td {
     border-bottom: 1px solid var(--border); padding: 10px 8px;
     text-align: left; vertical-align: middle;
-    background: transparent;
   }
   th {
     font-size: 0.8rem; color: var(--text-muted); font-weight: 600;
     padding-top: 12px; padding-bottom: 12px;
-    background: rgba(250, 251, 252, 0.85); /* Фон для заголовков таблицы */
   }
   th.time-col { width: 60px; text-align: center; }
   
   .lesson-row:last-child td { border-bottom: none; }
-  /* При наведении строка становится полупрозрачной, чтобы фото просвечивало */
-  .lesson-row:hover { background: rgba(248, 250, 252, 0.4); }
+  .lesson-row:hover { background: #f8fafc; }
   
   .time-cell {
     text-align: center; font-size: 0.8rem; color: var(--text); width: 60px;
@@ -216,30 +194,25 @@
     display: inline-block; vertical-align: middle;
   }
 
-  /* Текстовые блоки внутри карточки делаем на полупрозрачном фоне для читаемости */
-  .lesson-subject { 
-    font-size: 0.9rem; font-weight: 500; color: var(--text); margin-bottom: 2px; transition: color 0.2s;
-    background: rgba(255,255,255,0.8); padding: 2px 6px; border-radius: 4px; display: inline-block;
-  }
+  .lesson-subject { font-size: 0.9rem; font-weight: 500; color: var(--text); margin-bottom: 2px; transition: color 0.2s; }
   .lesson-type { font-size: 0.75rem; color: var(--text-muted); font-weight: normal; }
-  .lesson-teacher { 
-    font-size: 0.8rem; color: var(--text-muted);
-    background: rgba(255,255,255,0.8); padding: 2px 6px; border-radius: 4px; display: inline-block;
-  }
-  .lesson-room { 
-    font-size: 0.8rem; color: var(--text-muted); transition: color 0.2s;
-    background: rgba(255,255,255,0.8); padding: 2px 6px; border-radius: 4px; display: inline-block;
-  }
+  .lesson-teacher { font-size: 0.8rem; color: var(--text-muted); }
+  .lesson-room { font-size: 0.8rem; color: var(--text-muted); transition: color 0.2s; }
 
   .group-label { font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 2px; font-weight: 600; }
 
-  /* Эффект наведения на текущий урок */
-  .lesson-row.is-now { background: rgba(254, 242, 242, 0.8); position: relative; }
-  .lesson-row.is-now::before {
-    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--now);
+  /* ── ОБВОДКА ДЛЯ ТЕКУЩЕГО УРОКА (БЕЗ СДВИГА) ── */
+  .lesson-row.is-now { 
+    background: #fef2f2; 
+    outline: 2px solid var(--now);
+    outline-offset: -2px;
+    position: relative; 
+    border-radius: 4px;
   }
+  
   .lesson-row.is-now .lesson-subject { color: var(--now) !important; font-weight: 700; }
   .lesson-row.is-now .time-cell { color: var(--now); font-weight: 700; }
+  
   .now-badge {
     display: inline-block; background: var(--now); color: white; font-size: 0.65rem; font-weight: 700;
     padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle; animation: nowBlink 1.5s infinite;
@@ -851,30 +824,22 @@ function goToday() {
   loadWeek();
 }
 
-function isLessonNow(lesson) {
-  if (!lesson.time_start || !lesson.time_end) return false;
-  
-  if (singleDate) {
-    const todayStr = getTodayStr();
-    if (singleDate !== todayStr) return false;
-  } else {
-    if (!document.querySelector('.day-card.today')) return false;
-  }
-
-  const now = new Date();
-  const [sh, sm] = lesson.time_start.split(':').map(Number);
-  const [eh, em] = lesson.time_end.split(':').map(Number);
-  const start = new Date(now); start.setHours(sh, sm, 0, 0);
-  const end = new Date(now);   end.setHours(eh, em, 0, 0);
-  return now >= start && now < end;
-}
-
 function getTodayStr() {
   const n = new Date();
   const d = String(n.getDate()).padStart(2, '0');
   const m = String(n.getMonth() + 1).padStart(2, '0');
   const y = n.getFullYear();
   return `${d}.${m}.${y}`;
+}
+
+function isLessonNow(lesson) {
+  if (!lesson.time_start || !lesson.time_end) return false;
+  const now = new Date();
+  const [sh, sm] = lesson.time_start.split(':').map(Number);
+  const [eh, em] = lesson.time_end.split(':').map(Number);
+  const start = new Date(now); start.setHours(sh, sm, 0, 0);
+  const end = new Date(now);   end.setHours(eh, em, 0, 0);
+  return now >= start && now < end;
 }
 
 const ICON_DIR = "Lessons Icons/"; 
@@ -1002,7 +967,8 @@ function renderDay(day) {
 
   let rowsHtml = "";
   rows.forEach((row) => {
-    const isNow = row.lessons.some(isLessonNow);
+    // Статус "СЕЙЧАС" только для сегодняшнего дня
+    const isNow = isToday && row.lessons.some(isLessonNow);
     const nowClass = isNow ? "is-now" : "";
 
     let infoHtml = "";
@@ -1088,8 +1054,11 @@ async function loadWeek() {
 }
 
 function refreshNowHighlight() {
+  const todayCard = document.querySelector('.day-card.today');
+  if (!todayCard) return;
+  
   const now = new Date();
-  document.querySelectorAll('.lesson-row').forEach(el => {
+  todayCard.querySelectorAll('.lesson-row').forEach(el => {
     const start = el.dataset.start;
     const end = el.dataset.end;
     if (!start || !end) return;
