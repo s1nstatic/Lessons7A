@@ -147,28 +147,31 @@
   }
   .time-cell .dash { color: var(--border-dark); margin: 2px 0; }
 
+  /* ── КОНТЕЙНЕР ДЛЯ УРОКОВ ── */
   .lesson-info { 
-    padding: 10px 8px 10px 0; 
+    padding: 8px 8px 8px 0; 
     vertical-align: middle; 
     position: relative; 
     display: flex; 
-    align-items: center; 
+    align-items: stretch; /* Растягиваем по высоте */
     justify-content: space-between; 
   }
 
   .lesson-block {
-    padding: 4px 0;
+    padding: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
 
+  /* ── ВЫРАВНИВАНИЕ ПАР И СКОБКИ ── */
   .split-join {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 0;
+    padding: 0;
     width: 100%;
+    min-height: 100%;
   }
   .join-brace {
     flex: 0 0 auto;
@@ -177,19 +180,19 @@
     align-items: center;
     justify-content: center;
     font-family: "Times New Roman", Georgia, serif;
-    font-size: 2.6rem;
+    font-size: 2.4rem;
     line-height: 1;
     font-weight: 400;
     color: var(--text-muted);
     user-select: none;
-    transform: scaleY(1.15);
+    /* Убрали transform: scaleY, чтобы не было смещений */
   }
   .split-join .join-items {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
   }
   .split-join .join-items .lesson-block { 
     padding: 0;
@@ -197,7 +200,7 @@
   .split-join .join-items .lesson-block + .lesson-block {
     border-top: 1px dashed var(--border);
     padding-top: 8px;
-    margin-top: 2px;
+    margin-top: 4px;
   }
 
   .subject-line { display: flex; align-items: center; gap: 6px; }
@@ -213,6 +216,7 @@
 
   .group-label { font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 2px; font-weight: 600; }
 
+  /* ── ОБВОДКА ДЛЯ ТЕКУЩЕГО УРОКА ── */
   .lesson-row.is-now { 
     background: #fef2f2; 
     outline: 2px solid var(--now);
@@ -223,6 +227,7 @@
   .lesson-row.is-now .lesson-subject { color: var(--now) !important; font-weight: 700; }
   .lesson-row.is-now .time-cell { color: var(--now); font-weight: 700; }
   
+  /* ── БЕЙДЖ "СЕЙЧАС" ── */
   .now-badge {
     display: inline-block; 
     background: var(--now); 
@@ -437,7 +442,7 @@
     .day-title { font-size: 1rem; }
     th, td { padding: 8px 6px; }
     .time-cell { font-size: 0.75rem; }
-    .join-brace { font-size: 2.2rem; width: 12px; }
+    .join-brace { font-size: 2rem; width: 12px; } /* Чуть уменьшили для мобилок */
     .subject-icon { width: 18px; height: 18px; }
     .wheel-picker { height: 150px; }
     .wheel-col { padding: 55px 0; }
@@ -1058,8 +1063,8 @@ function renderDay(day) {
       <tr class="lesson-row ${nowClass}" data-start="${escapeHtml(row.time_start)}" data-end="${escapeHtml(row.time_end)}">
         <td class="time-cell"><div>${escapeHtml(row.time_start)}</div><div class="dash">—</div><div>${escapeHtml(row.time_end)}</div></td>
         <td class="lesson-info">
-          <div style="flex: 1;">${infoHtml}</div>
-          ${nowBadgeHtml}
+          <div style="flex: 1; display: flex; align-items: center;">${infoHtml}</div>
+          <div style="display: flex; align-items: center;">${nowBadgeHtml}</div>
         </td>
       </tr>`;
   });
@@ -1110,7 +1115,6 @@ async function loadWeek() {
   const content = document.getElementById("content");
   content.innerHTML = `<div class="status"><div class="spinner"></div>Загружаем расписание…</div>`;
   
-  // Принудительно сбрасываем старые данные перед загрузкой новой недели
   originalData = null; 
 
   const isCurrent = isCurrentWeek();
@@ -1118,13 +1122,8 @@ async function loadWeek() {
 
   try {
     const resp = await fetch(filename + "?t=" + Date.now());
-    
-    // Если файла нет (404), выкидываем ошибку, чтобы сработал catch
     if (!resp.ok) throw new Error("NOT_FOUND");
-    
     const data = await resp.json();
-    
-    // Проверка, что данные валидные и в них есть дни
     if (!data || !data.days || data.days.length === 0) {
       throw new Error("EMPTY_SCHEDULE");
     }
@@ -1133,11 +1132,9 @@ async function loadWeek() {
     render(data);
     
   } catch (err) {
-    // Если неделя не текущая и файла нет — показываем "НЕ ПОСТАВИЛИ УРОКИ"
     if (!isCurrent) { 
       renderEmptyWeek(currentMonday); 
     } 
-    // Если текущая неделя и файл не загрузился (или пустой)
     else {
       if (err.message === "NOT_FOUND" || err.message === "EMPTY_SCHEDULE") {
         content.innerHTML = `<div class="status">
@@ -1179,7 +1176,7 @@ function refreshNowHighlight() {
       b.className = 'now-badge';
       b.textContent = 'СЕЙЧАС';
       b.style.marginLeft = 'auto';
-      infoTd.appendChild(b);
+      infoTd.lastElementChild.appendChild(b);
     } else if (!isNow && existing) {
       existing.remove();
     }
