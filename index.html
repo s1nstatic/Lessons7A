@@ -871,20 +871,16 @@ function subjectIconError(img) {
   }
 }
 
-// ── ФУНКЦИЯ ВЫЧИСЛЕНИЯ ПОЛА ──
 function determineGender(lesson, rowLessons) {
   const g = (lesson.group || "").toLowerCase().trim();
   const s = (lesson.subject || "").toLowerCase();
 
-  // 1. Явное указание в group
   if (g.includes("мальч")) return "boys";
   if (g.includes("девоч")) return "girls";
 
-  // 2. Явное указание в названии предмета
   if (s.includes("мальчик")) return "boys";
   if (s.includes("девочк")) return "girls";
 
-  // 3. Парный урок: ищем признаки пола у соседей
   if (rowLessons.length > 1) {
     const hasGirls = rowLessons.some(l =>
       (l.group || "").toLowerCase().includes("девоч") ||
@@ -904,8 +900,6 @@ function determineGender(lesson, rowLessons) {
       if (!isBoy) return "girls";
     }
 
-    // 4. Ровно два урока, ни у одного нет явного пола,
-    // но один из предметов — «гендерный» (Труд (девочки) и т.п.)
     if (rowLessons.length === 2 && !hasGirls && !hasBoys) {
       for (const l of rowLessons) {
         const ls = (l.subject || "").toLowerCase();
@@ -953,20 +947,28 @@ function renderLessonBlock(l, forceGender) {
   let labelStyle = "";
   let textColor = "";
 
+  // ЛОГИКА:
+  // Если включен "Упрощённый вид" -> закрашиваем фон, скрываем подпись
+  // Если выключен -> фон прозрачный, показываем подпись
   if (isBoys) {
     if (settings.simpleGenderView) {
       inlineStyle = "background-color: #eff6ff; border-radius: 6px; padding: 6px; margin: -2px 0;";
       labelStyle = "display: none;";
+      textColor = "#3b82f6"; // В упрощенном виде текст тоже цветной
+    } else {
+      labelStyle = "display: block;"; // Подпись видна, фон прозрачный
     }
-    textColor = "#3b82f6";
   } else if (isGirls) {
     if (settings.simpleGenderView) {
       inlineStyle = "background-color: #fdf2f8; border-radius: 6px; padding: 6px; margin: -2px 0;";
       labelStyle = "display: none;";
+      textColor = "#ec4899";
+    } else {
+      labelStyle = "display: block;";
     }
-    textColor = "#ec4899";
   }
 
+  // В обычном виде текст всегда обычный, без цветов
   const textStyle = textColor ? `style="color: ${textColor}; font-weight: bold;"` : "";
 
   const iconHtml = renderSubjectIcon(originalSubject);
