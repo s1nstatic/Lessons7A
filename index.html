@@ -612,6 +612,8 @@ const MONTHS_GEN = ["января","февраля","марта","апреля",
 
 // ── Доступные классы ──
 const AVAILABLE_CLASSES = [
+  { id: "59", name: "5А" },
+  { id: "60", name: "5Б" },
   { id: "61", name: "6А" },
   { id: "62", name: "6Б" },
   { id: "63", name: "6К" },
@@ -1169,7 +1171,7 @@ async function loadWeek() {
   originalData = null; 
 
   const isCurrent = isCurrentWeek();
-  // Файлы называются schedule_64.json, schedule_61.json и т.д.
+  // Файлы называются schedule_59.json, schedule_64.json и т.д.
   const filename = `schedule_${currentClassId}.json`;
 
   try {
