@@ -3,11 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Расписание 7А — СОШ №96</title>
-<meta name="description" content="Актуальное расписание уроков для 7А класса школы №96.">
-<meta property="og:title" content="Расписание 7А — СОШ №96">
-<meta property="og:description" content="Актуальное расписание уроков для 7А класса школы №96.">
-<meta property="og:type" content="website">
+<title>Расписание — СОШ №96</title>
+<meta name="description" content="Актуальное расписание уроков для школы №96.">
 <style>
   @font-face {
     font-family: 'MyFont';
@@ -51,9 +48,36 @@
     display: flex; justify-content: space-between; align-items: center;
     margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
   }
+  
   .breadcrumbs { font-size: 0.9rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
-  .breadcrumbs span { color: var(--accent); cursor: pointer; }
+  .breadcrumbs span { color: var(--accent); cursor: pointer; position: relative; }
   .breadcrumbs .sep { color: var(--border-dark); }
+
+  /* ── ВЫПАДАЮЩИЙ СПИСОК КЛАССОВ ── */
+  .class-dropdown { position: relative; display: inline-block; }
+  .class-btn {
+    background: transparent; border: none; color: var(--accent);
+    font-size: 0.9rem; font-weight: 500; cursor: pointer;
+    padding: 4px 8px; border-radius: 4px; transition: background 0.2s;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .class-btn:hover { background: #eff6ff; }
+  .class-btn svg { width: 12px; height: 12px; fill: currentColor; }
+  
+  .class-menu {
+    position: absolute; top: 100%; left: 0; z-index: 100;
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1); min-width: 120px;
+    display: none; flex-direction: column; padding: 4px; margin-top: 4px;
+  }
+  .class-menu.active { display: flex; }
+  .class-menu-item {
+    padding: 8px 12px; cursor: pointer; border-radius: 4px;
+    font-size: 0.9rem; color: var(--text); transition: background 0.2s;
+    text-align: left;
+  }
+  .class-menu-item:hover { background: #f1f5f9; }
+  .class-menu-item.active { background: #eff6ff; color: var(--accent); font-weight: 600; }
 
   .settings-btn {
     background: var(--card); border: 1px solid var(--border); color: var(--text);
@@ -147,13 +171,12 @@
   }
   .time-cell .dash { color: var(--border-dark); margin: 2px 0; }
 
-  /* ── КОНТЕЙНЕР ДЛЯ УРОКОВ ── */
   .lesson-info { 
     padding: 8px 8px 8px 0; 
     vertical-align: middle; 
     position: relative; 
     display: flex; 
-    align-items: center; /* Центрируем контент */
+    align-items: center; 
     justify-content: space-between; 
   }
 
@@ -164,7 +187,6 @@
     justify-content: center;
   }
 
-  /* ── ВЫРАВНИВАНИЕ ПАР И СКОБКИ ── */
   .split-join {
     display: flex;
     align-items: center;
@@ -186,20 +208,18 @@
     color: var(--text-muted);
     user-select: none;
     position: relative;
-    top: 2px; /* Компенсация визуального смещения скобки } */
+    top: 2px;
   }
 
   .split-join .join-items {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    justify-content: center; /* Центрируем тексты внутри скобки */
+    justify-content: center;
     gap: 8px;
   }
   
-  .split-join .join-items .lesson-block { 
-    padding: 0;
-  }
+  .split-join .join-items .lesson-block { padding: 0; }
   
   .split-join .join-items .lesson-block + .lesson-block {
     border-top: 1px dashed var(--border);
@@ -220,7 +240,6 @@
 
   .group-label { font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 2px; font-weight: 600; }
 
-  /* ── ОБВОДКА ДЛЯ ТЕКУЩЕГО УРОКА ── */
   .lesson-row.is-now { 
     background: #fef2f2; 
     outline: 2px solid var(--now);
@@ -231,7 +250,6 @@
   .lesson-row.is-now .lesson-subject { color: var(--now) !important; font-weight: 700; }
   .lesson-row.is-now .time-cell { color: var(--now); font-weight: 700; }
   
-  /* ── БЕЙДЖ "СЕЙЧАС" ── */
   .now-badge {
     display: inline-block; 
     background: var(--now); 
@@ -422,20 +440,6 @@
   }
   .btn-secondary:hover { background: var(--bg); color: var(--text); }
 
-  #notifyBtn {
-    background: var(--accent);
-    color: white;
-    border: none;
-    padding: 6px 14px;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    margin-left: 0;
-    transition: background 0.2s;
-  }
-  #notifyBtn:hover { background: #2563eb; }
-
   @media (max-width: 600px) {
     body { padding: 12px 8px 40px; }
     .top-bar { flex-direction: column; align-items: flex-start; }
@@ -462,7 +466,13 @@
       <span class="sep">/</span>
       <span>Классы</span>
       <span class="sep">/</span>
-      <span style="color:var(--text-muted); cursor:default;">7А</span>
+      <div class="class-dropdown">
+        <button class="class-btn" onclick="toggleClassMenu(event)">
+          <span id="currentClassName">7А</span>
+          <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
+        </button>
+        <div class="class-menu" id="classMenu"></div>
+      </div>
     </div>
     <button class="settings-btn" onclick="openSettings()">
       <svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
@@ -549,14 +559,6 @@
           <span class="slider"></span>
         </label>
       </div>
-
-      <div class="setting-item">
-        <div class="setting-label">
-          Уведомления об изменениях
-          <span class="setting-desc">Получать пуш, когда расписание обновится</span>
-        </div>
-        <button id="notifyBtn" onclick="togglePushNotifications()">Включить</button>
-      </div>
     </div>
 
     <div class="tab-content" id="tab-custom">
@@ -608,6 +610,17 @@ const WEEKDAY_ORDER = ["Понедельник", "Вторник", "Среда",
 const MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 const MONTHS_GEN = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 
+// ── Доступные классы ──
+const AVAILABLE_CLASSES = [
+  { id: "61", name: "6А" },
+  { id: "62", name: "6Б" },
+  { id: "63", name: "6К" },
+  { id: "64", name: "7А" },
+  { id: "65", name: "7К" }
+];
+
+let currentClassId = "64";
+let currentClassName = "7А";
 let currentMonday = null;
 let originalData = null;
 let singleDate = null; 
@@ -640,7 +653,6 @@ function openSettings() {
   document.getElementById('lessonCountToggle').checked = settings.showLessonCount;
   document.getElementById('subjectIconsToggle').checked = !!settings.showSubjectIcons;
   renderCustomLists();
-  updateNotificationButton();
 }
 
 function closeSettings(e) {
@@ -682,6 +694,41 @@ document.getElementById('subjectIconsToggle').addEventListener('change', (e) => 
   saveSettings(settings);
   render(originalData);
 });
+
+// ── МЕНЮ КЛАССОВ ──
+function toggleClassMenu(e) {
+  e.stopPropagation();
+  const menu = document.getElementById('classMenu');
+  menu.classList.toggle('active');
+}
+
+function selectClass(id, name) {
+  currentClassId = id;
+  currentClassName = name;
+  document.getElementById('currentClassName').textContent = name;
+  document.getElementById('classMenu').classList.remove('active');
+  updateNavUI();
+  loadWeek();
+}
+
+// Закрываем меню при клике вне его
+document.addEventListener('click', (e) => {
+  const menu = document.getElementById('classMenu');
+  const btn = document.querySelector('.class-btn');
+  if (menu && !menu.contains(e.target) && !btn.contains(e.target)) {
+    menu.classList.remove('active');
+  }
+});
+
+// Инициализация меню классов
+function initClassMenu() {
+  const menu = document.getElementById('classMenu');
+  menu.innerHTML = AVAILABLE_CLASSES.map(c => `
+    <div class="class-menu-item ${c.id === currentClassId ? 'active' : ''}" onclick="selectClass('${c.id}', '${c.name}')">
+      ${c.name}
+    </div>
+  `).join('');
+}
 
 function getCustom(key) { return localStorage.getItem("custom_" + key) || ""; }
 function setCustom(key, value) {
@@ -1122,7 +1169,8 @@ async function loadWeek() {
   originalData = null; 
 
   const isCurrent = isCurrentWeek();
-  const filename = isCurrent ? "schedule.json" : `schedule_${formatMondayISO(currentMonday)}.json`;
+  // Файлы называются schedule_64.json, schedule_61.json и т.д.
+  const filename = `schedule_${currentClassId}.json`;
 
   try {
     const resp = await fetch(filename + "?t=" + Date.now());
@@ -1251,44 +1299,8 @@ function applySelectedDate() {
   loadWeek();
 }
 
-window.OneSignalDeferred = window.OneSignalDeferred || [];
-OneSignalDeferred.push(async function(OneSignal) {
-  await OneSignal.init({
-    appId: "a74f210b-54f8-4a4d-a385-fd75c8d9aff2",
-    allowLocalhostAsSecureOrigin: true,
-    notifyButton: { enable: false }
-  });
-  updateNotificationButton();
-});
-
-async function updateNotificationButton() {
-  const OneSignal = window.OneSignal;
-  if (!OneSignal) return;
-  const btn = document.getElementById('notifyBtn');
-  if (!btn) return;
-  
-  OneSignal.User.PushSubscription.addEventListener("change", (event) => {
-      btn.textContent = event.current.optedIn ? 'Выключить' : 'Включить';
-  });
-  
-  const optedIn = OneSignal.User.PushSubscription.optedIn;
-  btn.textContent = optedIn ? 'Выключить' : 'Включить';
-}
-
-async function togglePushNotifications() {
-  const OneSignal = window.OneSignal;
-  if (!OneSignal) {
-    alert('Подождите, уведомления загружаются...');
-    return;
-  }
-  const optedIn = OneSignal.User.PushSubscription.optedIn;
-  if (optedIn) {
-    await OneSignal.User.PushSubscription.optOut();
-  } else {
-    await OneSignal.User.PushSubscription.optIn();
-  }
-}
-
+// ── ИНИЦИАЛИЗАЦИЯ ──
+initClassMenu();
 applySettings();
 currentMonday = getMonday(new Date());
 updateNavUI();
@@ -1297,6 +1309,5 @@ loadWeek();
 setInterval(loadWeek, 5 * 60 * 1000);
 setInterval(refreshNowHighlight, 30 * 1000);
 </script>
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </body>
 </html>
