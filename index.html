@@ -53,7 +53,6 @@
   .breadcrumbs span { color: var(--accent); cursor: pointer; position: relative; }
   .breadcrumbs .sep { color: var(--border-dark); }
 
-  /* ── ВЫПАДАЮЩИЙ СПИСОК КЛАССОВ ── */
   .class-dropdown { position: relative; display: inline-block; }
   .class-btn {
     background: transparent; border: none; color: var(--accent);
@@ -610,7 +609,6 @@ const WEEKDAY_ORDER = ["Понедельник", "Вторник", "Среда",
 const MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 const MONTHS_GEN = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 
-// ── Доступные классы ──
 const AVAILABLE_CLASSES = [
   { id: "59", name: "5А" },
   { id: "60", name: "5Б" },
@@ -626,6 +624,8 @@ let currentClassName = "7А";
 let currentMonday = null;
 let originalData = null;
 let singleDate = null; 
+// 0 - текущая, 1 - следующая
+let weekOffset = 0; 
 
 const SETTINGS_KEY = "app_settings";
 
@@ -709,11 +709,11 @@ function selectClass(id, name) {
   currentClassName = name;
   document.getElementById('currentClassName').textContent = name;
   document.getElementById('classMenu').classList.remove('active');
+  weekOffset = 0;
   updateNavUI();
   loadWeek();
 }
 
-// Закрываем меню при клике вне его
 document.addEventListener('click', (e) => {
   const menu = document.getElementById('classMenu');
   const btn = document.querySelector('.class-btn');
@@ -722,7 +722,6 @@ document.addEventListener('click', (e) => {
   }
 });
 
-// Инициализация меню классов
 function initClassMenu() {
   const menu = document.getElementById('classMenu');
   menu.innerHTML = AVAILABLE_CLASSES.map(c => `
@@ -863,12 +862,6 @@ function formatWeekRange(monday) {
   return `${d1}.${m1}.${y1} - ${d2}.${m2}.${y1}`;
 }
 
-function isCurrentWeek() {
-  if (!currentMonday) return false;
-  const thisMonday = getMonday(new Date());
-  return formatMondayISO(currentMonday) === formatMondayISO(thisMonday);
-}
-
 function updateNavUI() {
   if (!currentMonday) return;
 
@@ -879,8 +872,11 @@ function updateNavUI() {
     document.getElementById('weekRange').textContent = `${d.getDate()} ${MONTHS_GEN[d.getMonth()]} ${d.getFullYear()} г.`;
     backBtn.style.display = 'block';
   } else {
-    document.getElementById('weekRange').textContent = formatWeekRange(currentMonday);
-    if (!isCurrentWeek()) { backBtn.style.display = 'block'; } 
+    const displayMonday = new Date(currentMonday);
+    displayMonday.setDate(displayMonday.getDate() + weekOffset * 7);
+    document.getElementById('weekRange').textContent = formatWeekRange(displayMonday);
+    
+    if (weekOffset !== 0) { backBtn.style.display = 'block'; } 
     else { backBtn.style.display = 'none'; }
   }
 }
@@ -888,15 +884,16 @@ function updateNavUI() {
 function changeWeek(delta) {
   if (!currentMonday) return;
   singleDate = null;
-  const d = new Date(currentMonday);
-  d.setDate(d.getDate() + delta * 7);
-  currentMonday = getMonday(d);
+  weekOffset += delta;
+  if (weekOffset < -1) weekOffset = -1; // Не уходим дальше, чем на прошлую
+  if (weekOffset > 1) weekOffset = 1;   // Не уходим дальше, чем на следующую
   updateNavUI();
   loadWeek();
 }
 
 function goToday() {
   singleDate = null;
+  weekOffset = 0;
   currentMonday = getMonday(new Date());
   updateNavUI();
   loadWeek();
@@ -1170,9 +1167,9 @@ async function loadWeek() {
   
   originalData = null; 
 
-  const isCurrent = isCurrentWeek();
-  // Файлы называются schedule_59.json, schedule_64.json и т.д.
-  const filename = `schedule_${currentClassId}.json`;
+  // Формируем имя файла в зависимости от смещения недели
+  const suffix = weekOffset === 1 ? "_next" : (weekOffset === -1 ? "_prev" : "");
+  const filename = `schedule_${currentClassId}${suffix}.json`;
 
   try {
     const resp = await fetch(filename + "?t=" + Date.now());
@@ -1186,19 +1183,13 @@ async function loadWeek() {
     render(data);
     
   } catch (err) {
-    if (!isCurrent) { 
-      renderEmptyWeek(currentMonday); 
-    } 
-    else {
-      if (err.message === "NOT_FOUND" || err.message === "EMPTY_SCHEDULE") {
-        content.innerHTML = `<div class="status">
-          <div style="font-size:3rem;margin-bottom:16px;">📭</div>
-          <h2 style="color:var(--text);">НЕ ПОСТАВИЛИ УРОКИ</h2>
-          <p style="margin-top:8px;">На текущую неделю расписание ещё не загружено.</p>
-        </div>`;
-      } else {
-        content.innerHTML = `<div class="status">Не удалось загрузить расписание 😕<br><small>${escapeHtml(err.message)}</small></div>`;
-      }
+    const displayMonday = new Date(currentMonday);
+    displayMonday.setDate(displayMonday.getDate() + weekOffset * 7);
+    
+    if (err.message === "NOT_FOUND" || err.message === "EMPTY_SCHEDULE") {
+      renderEmptyWeek(displayMonday);
+    } else {
+      content.innerHTML = `<div class="status">Не удалось загрузить расписание 😕<br><small>${escapeHtml(err.message)}</small></div>`;
     }
   }
 }
