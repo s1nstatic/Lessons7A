@@ -111,13 +111,6 @@
   }
   .week-date-trigger:hover { background: #f1f5f9; color: var(--accent); }
 
-  .back-today-btn {
-    background: var(--today); color: white; border: none; padding: 6px 14px;
-    border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
-    margin-left: 12px; transition: background 0.2s; display: none;
-  }
-  .back-today-btn:hover { background: #d97706; }
-
   .days-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -491,8 +484,6 @@
       <div class="week-date-trigger" onclick="openDatePicker()">
         <span id="weekRange">—</span>
       </div>
-
-      <button class="back-today-btn" id="backTodayBtn" onclick="goToday()">Вернуться на текущую неделю</button>
     </div>
 
     <button class="week-btn" onclick="changeWeek(1)">
@@ -624,7 +615,7 @@ let currentClassName = "7А";
 let currentMonday = null;
 let originalData = null;
 let singleDate = null; 
-let weekOffset = 1; // ПО УМОЛЧАНИЮ ПОКАЗЫВАЕМ СЛЕДУЮЩУЮ НЕДЕЛЮ
+let weekOffset = 1; // По умолчанию следующая неделя
 
 const SETTINGS_KEY = "app_settings";
 
@@ -708,7 +699,7 @@ function selectClass(id, name) {
   currentClassName = name;
   document.getElementById('currentClassName').textContent = name;
   document.getElementById('classMenu').classList.remove('active');
-  weekOffset = 1; // При смене класса тоже прыгаем на следующую неделю
+  weekOffset = 1;
   updateNavUI();
   loadWeek();
 }
@@ -839,13 +830,6 @@ function getMonday(date) {
   return d;
 }
 
-function formatMondayISO(monday) {
-  const y = monday.getFullYear();
-  const m = String(monday.getMonth() + 1).padStart(2, '0');
-  const d = String(monday.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
 function formatWeekRange(monday) {
   const sunday = new Date(monday);
   sunday.setDate(monday.getDate() + 6);
@@ -864,20 +848,13 @@ function formatWeekRange(monday) {
 function updateNavUI() {
   if (!currentMonday) return;
 
-  const backBtn = document.getElementById('backTodayBtn');
-  
   if (singleDate) {
     const d = new Date(singleDate.split('.').reverse().join('-'));
     document.getElementById('weekRange').textContent = `${d.getDate()} ${MONTHS_GEN[d.getMonth()]} ${d.getFullYear()} г.`;
-    backBtn.style.display = 'block';
   } else {
     const displayMonday = new Date(currentMonday);
     displayMonday.setDate(displayMonday.getDate() + weekOffset * 7);
     document.getElementById('weekRange').textContent = formatWeekRange(displayMonday);
-    
-    // Показываем кнопку "Вернуться" всегда, если мы не на текущей неделе
-    if (weekOffset !== 0) { backBtn.style.display = 'block'; } 
-    else { backBtn.style.display = 'none'; }
   }
 }
 
@@ -887,14 +864,6 @@ function changeWeek(delta) {
   weekOffset += delta;
   if (weekOffset < -1) weekOffset = -1;
   if (weekOffset > 1) weekOffset = 1;
-  updateNavUI();
-  loadWeek();
-}
-
-function goToday() {
-  singleDate = null;
-  weekOffset = 0; // Возвращаемся на текущую неделю
-  currentMonday = getMonday(new Date());
   updateNavUI();
   loadWeek();
 }
@@ -1157,7 +1126,6 @@ function renderEmptyWeek(monday) {
       <div style="font-size:3rem;margin-bottom:16px;">📭</div>
       <h2 style="margin-bottom:8px; color:var(--text);">НЕ ПОСТАВИЛИ УРОКИ</h2>
       <p style="margin-bottom:24px;">На неделю <b>${escapeHtml(formatWeekRange(monday))}</b> расписание ещё не опубликовано.</p>
-      <button class="today-btn" style="margin:0; padding:10px 20px; font-size:1rem;" onclick="goToday()">Вернуться к текущей неделе</button>
     </div>`;
 }
 
