@@ -1,0 +1,287 @@
+{
+  "class": "5Б",
+  "class_id": "60",
+  "source": "https://site.mstimetables.ru/01a0421b9ae17fa8a2aebe7e7382ee27/groups/60?date=2026-12-07",
+  "week_start": "2026-12-07",
+  "updated": "2026-12-06T08:37:00.734300Z",
+  "days": [
+    {
+      "weekday": "Понедельник",
+      "date": "07.12.2026",
+      "is_today": false,
+      "lessons": [
+        {
+          "time_start": "10:45",
+          "time_end": "11:25",
+          "subject": "Русский язык",
+          "type": "",
+          "group": "",
+          "teacher": "Шестерова Марина Николаевна",
+          "room": "212"
+        },
+        {
+          "time_start": "11:40",
+          "time_end": "12:20",
+          "subject": "Литература",
+          "type": "",
+          "group": "",
+          "teacher": "Шестерова Марина Николаевна",
+          "room": "212"
+        },
+        {
+          "time_start": "12:35",
+          "time_end": "13:15",
+          "subject": "История",
+          "type": "",
+          "group": "",
+          "teacher": "Шишлевский Сергей Сергеевич",
+          "room": "301"
+        }
+      ]
+    },
+    {
+      "weekday": "Вторник",
+      "date": "08.12.2026",
+      "is_today": false,
+      "lessons": [
+        {
+          "time_start": "08:10",
+          "time_end": "08:50",
+          "subject": "Физ-ра",
+          "type": "",
+          "group": "",
+          "teacher": "Мерзляков Дмитрий Григорьевич",
+          "room": "Спорт.зал"
+        },
+        {
+          "time_start": "08:55",
+          "time_end": "09:35",
+          "subject": "ИЗО",
+          "type": "",
+          "group": "",
+          "teacher": "Елгина Екатерина Александровна",
+          "room": "103"
+        },
+        {
+          "time_start": "09:50",
+          "time_end": "10:30",
+          "subject": "Математика",
+          "type": "",
+          "group": "",
+          "teacher": "Пьянова Елена Алексеевна",
+          "room": "305"
+        },
+        {
+          "time_start": "10:45",
+          "time_end": "11:25",
+          "subject": "Русский язык",
+          "type": "",
+          "group": "",
+          "teacher": "Шестерова Марина Николаевна",
+          "room": "212"
+        }
+      ]
+    },
+    {
+      "weekday": "Среда",
+      "date": "09.12.2026",
+      "is_today": false,
+      "lessons": [
+        {
+          "time_start": "08:55",
+          "time_end": "09:35",
+          "subject": "Русский язык",
+          "type": "",
+          "group": "",
+          "teacher": "Шестерова Марина Николаевна",
+          "room": "212"
+        },
+        {
+          "time_start": "09:50",
+          "time_end": "10:30",
+          "subject": "География",
+          "type": "",
+          "group": "",
+          "teacher": "Кондратьева Светлана Николаевна",
+          "room": "202"
+        },
+        {
+          "time_start": "10:45",
+          "time_end": "11:25",
+          "subject": "Математика",
+          "type": "",
+          "group": "",
+          "teacher": "Пьянова Елена Алексеевна",
+          "room": "305"
+        },
+        {
+          "time_start": "11:40",
+          "time_end": "12:20",
+          "subject": "История",
+          "type": "",
+          "group": "",
+          "teacher": "Шишлевский Сергей Сергеевич",
+          "room": "301"
+        },
+        {
+          "time_start": "12:35",
+          "time_end": "13:15",
+          "subject": "Литература",
+          "type": "",
+          "group": "",
+          "teacher": "Шестерова Марина Николаевна",
+          "room": "212"
+        }
+      ]
+    },
+    {
+      "weekday": "Четверг",
+      "date": "10.12.2026",
+      "is_today": false,
+      "lessons": [
+        {
+          "time_start": "08:10",
+          "time_end": "08:50",
+          "subject": "Музыка",
+          "type": "",
+          "group": "",
+          "teacher": "Вяткина Ольга Юрьевна",
+          "room": "111"
+        },
+        {
+          "time_start": "08:55",
+          "time_end": "09:35",
+          "subject": "История",
+          "type": "",
+          "group": "",
+          "teacher": "Шишлевский Сергей Сергеевич",
+          "room": "301"
+        },
+        {
+          "time_start": "09:50",
+          "time_end": "10:30",
+          "subject": "Математика",
+          "type": "",
+          "group": "",
+          "teacher": "Пьянова Елена Алексеевна",
+          "room": "305"
+        },
+        {
+          "time_start": "10:45",
+          "time_end": "11:25",
+          "subject": "Русский язык",
+          "type": "",
+          "group": "",
+          "teacher": "Шестерова Марина Николаевна",
+          "room": "212"
+        },
+        {
+          "time_start": "11:40",
+          "time_end": "12:20",
+          "subject": "Информатика",
+          "type": "",
+          "group": "Мальчики",
+          "teacher": "Павлова Ирина Николаевна",
+          "room": "208"
+        },
+        {
+          "time_start": "11:40",
+          "time_end": "12:20",
+          "subject": "Английский язык",
+          "type": "",
+          "group": "Девочки",
+          "teacher": "Кирюшкина Юлия Васильевна",
+          "room": "102"
+        },
+        {
+          "time_start": "12:35",
+          "time_end": "13:15",
+          "subject": "Английский язык",
+          "type": "",
+          "group": "Мальчики",
+          "teacher": "Кирюшкина Юлия Васильевна",
+          "room": "102"
+        },
+        {
+          "time_start": "12:35",
+          "time_end": "13:15",
+          "subject": "Информатика",
+          "type": "",
+          "group": "Девочки",
+          "teacher": "Павлова Ирина Николаевна",
+          "room": "208"
+        }
+      ]
+    },
+    {
+      "weekday": "Пятница",
+      "date": "11.12.2026",
+      "is_today": false,
+      "lessons": [
+        {
+          "time_start": "08:55",
+          "time_end": "09:35",
+          "subject": "Физ-ра",
+          "type": "",
+          "group": "",
+          "teacher": "Мерзляков Дмитрий Григорьевич",
+          "room": "сп.зал"
+        },
+        {
+          "time_start": "09:50",
+          "time_end": "10:30",
+          "subject": "Литература",
+          "type": "",
+          "group": "",
+          "teacher": "Шестерова Марина Николаевна",
+          "room": "212"
+        },
+        {
+          "time_start": "10:45",
+          "time_end": "11:25",
+          "subject": "Русский язык",
+          "type": "",
+          "group": "",
+          "teacher": "Шестерова Марина Николаевна",
+          "room": "212"
+        },
+        {
+          "time_start": "11:40",
+          "time_end": "12:20",
+          "subject": "Английский язык",
+          "type": "",
+          "group": "Мальчики",
+          "teacher": "Кирюшкина Юлия Васильевна",
+          "room": "102"
+        },
+        {
+          "time_start": "11:40",
+          "time_end": "12:20",
+          "subject": "Труд",
+          "type": "",
+          "group": "Девочки",
+          "teacher": "Вяткина Ольга Юрьевна",
+          "room": "111"
+        },
+        {
+          "time_start": "12:35",
+          "time_end": "13:15",
+          "subject": "Труд",
+          "type": "",
+          "group": "Девочки",
+          "teacher": "Вяткина Ольга Юрьевна",
+          "room": "111"
+        },
+        {
+          "time_start": "13:25",
+          "time_end": "14:05",
+          "subject": "Английский язык",
+          "type": "",
+          "group": "Девочки",
+          "teacher": "Кирюшкина Юлия Васильевна",
+          "room": "102"
+        }
+      ]
+    }
+  ]
+}

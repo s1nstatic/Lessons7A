@@ -624,8 +624,7 @@ let currentClassName = "7А";
 let currentMonday = null;
 let originalData = null;
 let singleDate = null; 
-// 0 - текущая, 1 - следующая
-let weekOffset = 0; 
+let weekOffset = 1; // ПО УМОЛЧАНИЮ ПОКАЗЫВАЕМ СЛЕДУЮЩУЮ НЕДЕЛЮ
 
 const SETTINGS_KEY = "app_settings";
 
@@ -709,7 +708,7 @@ function selectClass(id, name) {
   currentClassName = name;
   document.getElementById('currentClassName').textContent = name;
   document.getElementById('classMenu').classList.remove('active');
-  weekOffset = 0;
+  weekOffset = 1; // При смене класса тоже прыгаем на следующую неделю
   updateNavUI();
   loadWeek();
 }
@@ -876,6 +875,7 @@ function updateNavUI() {
     displayMonday.setDate(displayMonday.getDate() + weekOffset * 7);
     document.getElementById('weekRange').textContent = formatWeekRange(displayMonday);
     
+    // Показываем кнопку "Вернуться" всегда, если мы не на текущей неделе
     if (weekOffset !== 0) { backBtn.style.display = 'block'; } 
     else { backBtn.style.display = 'none'; }
   }
@@ -885,15 +885,15 @@ function changeWeek(delta) {
   if (!currentMonday) return;
   singleDate = null;
   weekOffset += delta;
-  if (weekOffset < -1) weekOffset = -1; // Не уходим дальше, чем на прошлую
-  if (weekOffset > 1) weekOffset = 1;   // Не уходим дальше, чем на следующую
+  if (weekOffset < -1) weekOffset = -1;
+  if (weekOffset > 1) weekOffset = 1;
   updateNavUI();
   loadWeek();
 }
 
 function goToday() {
   singleDate = null;
-  weekOffset = 0;
+  weekOffset = 0; // Возвращаемся на текущую неделю
   currentMonday = getMonday(new Date());
   updateNavUI();
   loadWeek();
@@ -1167,7 +1167,6 @@ async function loadWeek() {
   
   originalData = null; 
 
-  // Формируем имя файла в зависимости от смещения недели
   const suffix = weekOffset === 1 ? "_next" : (weekOffset === -1 ? "_prev" : "");
   const filename = `schedule_${currentClassId}${suffix}.json`;
 
